@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f9fa">
+<title>作業データライブラリ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="out" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4M12 5v14"/></symbol>
+<symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</svg>
+<header>
+<div class="wrap header-in">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffbf35"/><path d="M5 28h18a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4M6 26v-6h5v-7h7l4 7v6zm8-10v4h5l-2-4zM19 14l7-8 3 1 5 13-2 1-6-10-5 6zM34 20l2 5-3 3h-8l4-4z" fill="#162025" fill-rule="evenodd"/></svg>作業データライブラリ</div>
+<select id="mobileSet" aria-label="データセットの選択"></select>
+<button class="meter" title="通信量の上限を設定"></button>
+<a id="source" target="_blank" rel="noopener noreferrer"><span id="sourceText">Hugging Face</span><svg><use href="#out"/></svg></a>
+</div>
+<nav class="wrap" id="tabs" aria-label="データセット"></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div><div class="heading"><h1 id="title">積込作業の映像</h1><span id="count" aria-live="polite"></span></div>
+<p class="help"><svg><use href="#drag"/></svg>左右にドラッグしてシーク<span class="dot"></span>クリックで詳細を表示</p></div>
+<div id="availability"></div>
+<div class="filters">
+<select id="family" aria-label="物理系" hidden></select>
+<select id="work" aria-label="作業を選択"></select>
+<select id="basis" aria-label="判定の根拠" hidden></select>
+<select id="environment" aria-label="環境を選択"></select>
+<label class="search"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="日時・ラベル・名前で検索" aria-label="日時・ラベル・名前で検索" autocomplete="off"></label>
+<select id="group" aria-label="絞り込み"></select>
+<select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="old">古い順</option><option value="size">容量の小さい順</option></select>
+<button id="resetFilters">条件を解除</button>
+</div>
+<div class="catalogNote"><span id="description"></span><span id="extras"></span></div>
+<div id="status" role="status" hidden></div>
+<section id="grid" aria-label="収録データ"></section>
+<div id="paging" hidden>
+<span id="range"></span>
+<div><button id="prevPage" aria-label="前のページ"><svg><use href="#prev"/></svg></button><span id="pageNo"></span><button id="nextPage" aria-label="次のページ"><svg><use href="#next"/></svg></button></div>
+</div>
+<footer><span id="credit"></span><span>プレビューは閲覧中に生成します</span></footer>
+</main>
+<template id="card">
+<article>
+<div class="media" role="button" tabindex="0" aria-keyshortcuts="ArrowRight ArrowLeft Enter">
+<canvas width="560" height="315"></canvas><span class="message">未読込</span><span class="clock" hidden></span>
+<div class="track" hidden><i></i></div>
+</div>
+<div class="caption"><div><h2></h2><p></p></div><button class="expand" aria-label="詳細を表示"><svg><use href="#expand"/></svg></button></div>
+<div class="labels"></div>
+</article>
+</template>
+<dialog id="detail" aria-labelledby="detailTitle">
+<div class="bar"><div><h2 id="detailTitle"></h2><p id="detailMeta"></p></div><button class="meter"></button><button type="button" id="close" aria-label="閉じる"><svg><use href="#icon-close"/></svg></button></div>
+<div id="views" aria-label="視点・表示の切り替え"></div>
+<div id="viewer"></div>
+<div class="file"><div><strong id="filename"></strong><p id="filesize"></p></div><a id="fileLink" target="_blank" rel="noopener noreferrer">元ファイル<svg><use href="#out"/></svg></a></div>
+</dialog>
+<dialog id="limits" aria-labelledby="limitsTitle">
+<div class="bar"><h2 id="limitsTitle">通信量の設定</h2><button id="dismissLimits" aria-label="閉じる"><svg><use href="#icon-close"/></svg></button></div>
+<div class="limitbody">
+<strong id="usage"></strong><strong id="monthly"></strong>
+<label>ページを開いてからの上限<select id="perOpen"><option value="50">50 MB</option><option value="100">100 MB</option><option value="250">250 MB</option><option value="500">500 MB</option><option value="1000" selected>1 GB</option><option value="2500">2.5 GB</option></select></label>
+<label>このブラウザの30日間の上限<select id="perMonth"><option value="1">1 GB</option><option value="5">5 GB</option><option value="10">10 GB</option><option value="20">20 GB</option><option value="50" selected>50 GB</option><option value="100">100 GB</option></select></label>
+<label><input type="checkbox" id="autoThumb">表示範囲のサムネイルを自動で読み込む</label>
+<p>どちらかの上限を超える通信は自動で停止します。ページを再読み込みしても直近30日間の合計は引き継ぎます。</p>
+<p>中断したリクエストも含め、一覧とファイルの要求サイズから概算します。別の端末や外部リンクの通信は含みません。</p>
+<p>このブラウザに保存するのは設定と日別の通信量のみです。集計期間は当日を含む直近30日間（UTC）です。</p>
+<button id="applyLimits">設定を適用</button></div></dialog>
+<noscript>表示するにはJavaScriptを有効にしてください。</noscript>
+<script src="./transfer.js"></script>
+<script src="./catalog.js"></script>
+<script src="./mp4.js"></script>
+<script src="./mcap.js"></script>
+<script src="./motion.js"></script>
+<script src="./joystick.js"></script>
+<script src="./viewer.js"></script>
+<script src="./segments.js"></script>
+<script src="./vision.js"></script>
+<script src="./labels.js"></script>
+<script src="./lab.js"></script>
+<script src="./physics.js"></script>
+<script src="./cloud.js"></script>
+<script src="./adapti.js"></script>
+<script src="./research.js"></script>
+<script src="./gallery.js"></script>
+</body>
+</html>
