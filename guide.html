@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="建機・ロボットの9種類のデータセットを、元ファイルの具体例から、映像・3D点群・姿勢・軌道を表示する手順まで解説します。">
+<title>元データと表示手順 | 作業データライブラリ</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;--ink:#18242c;--muted:#536372;--line:#dce2e6;--teal:#00645f;--yellow:#ffbf35;
+  font:15px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;
+  color:var(--ink);background:#f7f8fa;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #2978bb;outline-offset:3px}
+svg{display:block;width:18px;height:18px;flex:none}
+.wrap{width:min(1200px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.brand,.return,.topline,.open,.sources,.related,.footnav,.mnav{display:flex;align-items:center;gap:10px}
+header .wrap,.topline,.footnav{justify-content:space-between}
+header .wrap{min-height:76px}
+.brand,.return,.open,.footnav a,.side a{text-decoration:none;color:var(--ink);font-weight:650}
+.brand{font-size:19px;letter-spacing:.01em}
+.brand .logo{width:38px;height:38px}
+.return{font-size:14px}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start;gap:clamp(26px,4vw,56px);padding:36px 0 72px}
+.side{position:sticky;top:22px;max-height:calc(100dvh - 36px);overflow:auto;padding:4px}
+.side h2{font-size:12px;color:var(--muted);letter-spacing:.07em;margin:22px 12px 6px}
+.side a{display:flex;align-items:center;gap:12px;line-height:1.45;font-size:14px;padding:11px 12px;color:#354655;border-radius:7px}
+.side a:hover{background:#e9edf0}
+.side a[aria-current]{background:var(--ink);color:white}
+.side a span{color:#6c7d8b;font-size:12px;font-weight:500}
+.side a[aria-current] span,.side a[aria-current] svg{color:var(--yellow)}
+.side .common{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.mnav{display:none}
+main{min-width:0;overflow-wrap:anywhere}
+article{scroll-margin-top:180px;background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(24px,3.5vw,46px)}
+article+article{margin-top:30px}
+article[hidden]+article{margin-top:0}
+.topline{flex-wrap:wrap;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.02em}
+.topline span{display:flex;align-items:center;gap:10px}
+.topline span:before{content:"";background:var(--yellow);height:4px;width:25px}
+.open{font-size:13px;gap:6px;color:var(--teal)}
+h1{font-size:clamp(27px,3vw,36px);line-height:1.4;letter-spacing:.005em;margin:14px 0 10px}
+h1:focus{outline:none}
+.lead{font-size:16px;color:#394b59;line-height:1.9;text-wrap:pretty}
+h2{font-size:20px;line-height:1.5;margin:34px 0 10px}
+h3{font-size:16px;line-height:1.7;margin-bottom:3px}
+p{color:#344653}
+code,dt{font: .94em/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+code{padding:2px 4px;border-radius:4px;background:#edf2f4;color:#263f50}
+.sample{display:flex;align-items:baseline;gap:10px;background:#f1f4f6;padding:13px 16px;border-radius:7px;margin:14px 0 19px}
+.sample strong{font-size:12px;white-space:nowrap;color:#465d6b}
+.sample code{background:transparent;padding:0;font-size:13px}
+dl{border-top:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:22px;border-bottom:1px solid var(--line);padding:14px 0}
+dt{font-size:14px;color:var(--teal);font-weight:600;padding-top:2px}
+dd{font-size:14px;color:#344653}
+ol{padding:0;list-style:none;counter-reset:step}
+ol li{position:relative;padding:0 0 20px 46px;counter-increment:step}
+ol li:last-child{padding-bottom:0}
+ol li:before{content:counter(step);position:absolute;width:30px;height:30px;line-height:30px;left:0;top:0;text-align:center;background:#e4f3f1;color:#005e59;font-weight:700;border-radius:50%}
+ol li:not(:last-child):after{content:"";position:absolute;top:36px;bottom:6px;left:14px;border-left:2px solid #dfefed}
+li p{font-size:14.5px}
+.note{margin-top:25px;padding:16px 20px;background:#fff8e7;border-left:4px solid var(--yellow);border-radius:0 7px 7px 0}
+.note h2{font-size:16px;margin:0 0 6px}
+.note p{font-size:14px;color:#493e29}
+.related,.sources{gap:8px 22px;flex-wrap:wrap;font-size:14px;margin-top:22px}
+.sources{font-size:13px;border-top:1px solid var(--line);padding-top:17px;color:var(--muted)}
+.sources a,.related a{display:inline-flex;align-items:center;gap:4px}
+.sources svg{width:14px;height:14px}
+.footnav{flex-wrap:wrap;gap:14px;margin:24px 0 0;font-size:14px}
+.footnav a:last-child{margin-left:auto}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:25px 0 0;font-size:14px;line-height:1.65;text-align:left}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#edf2f4;color:#455868;font-size:13px}
+thead th:first-child{width:26%;border-radius:6px 0 0 0}
+thead th:nth-child(2){width:32%}
+thead th:last-child{border-radius:0 6px 0 0}
+td{color:#344653}
+tbody th a{font-size:15px;font-weight:700;text-decoration:none}
+tbody th a:after{content:" ›";white-space:nowrap}
+tbody tr:hover{background:#f7fbfb}
+td span{display:block;color:var(--muted);font-size:12px}
+@media(max-width:940px){
+  .layout{grid-template-columns:202px minmax(0,1fr);gap:20px}
+  .side a{padding:10px 9px;font-size:13px;gap:9px}
+  dl>div{gap:16px}
+}
+@media(max-width:800px){
+  .layout{display:block;padding-top:0}
+  .side{display:none}
+  .mnav{display:flex;position:sticky;z-index:1;top:0;background:#f7f8fa;padding:12px 0;font-size:14px;font-weight:600}
+  .mnav select{flex:1;min-width:0;height:43px;font:inherit;border-radius:7px;border:1px solid #b7c5ce;padding:0 8px;color:var(--ink);background:white}
+  header .wrap{min-height:65px}
+  .brand{font-size:17px;gap:7px}
+  .brand .logo{width:32px;height:32px}
+  h1{font-size:28px}
+  .return{gap:6px;font-size:13px}
+}
+@media(max-width:590px){
+  .wrap{width:93%}
+  article{padding:21px 17px;border-radius:10px}
+  .topline{font-size:12px}
+  .open{font-size:12px}
+  .topline span{gap:6px}
+  .topline span:before{width:15px}
+  .topline .open{font-size:12px}
+  .lead{font-size:15px}
+  .return b{display:none}
+  h1{font-size:25px}
+  h2{font-size:18px;margin-top:27px}
+  h3{font-size:15px}
+  dl>div{display:block}
+  dt{margin-bottom:5px}
+  ol li{padding-left:36px}
+  ol li:before{width:26px;height:26px;line-height:26px;font-size:13px}
+  ol li:not(:last-child):after{left:12px;top:31px}
+  .sample{display:block;padding:10px 12px}
+  .sample strong{display:block;margin-bottom:3px}
+  .sample code{display:block;word-break:break-all}
+  .note{padding:13px}
+  table,tbody,tr,td,th{display:block}
+  thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  table{margin-top:14px}
+  tr{padding:12px 0;border-top:1px solid var(--line)}
+  th,td{border:0;padding:3px 0}
+  td span{display:inline;margin-right:6px}
+  td:last-child:before{content:"表示";font-size:12px;color:var(--muted);margin-right:7px}
+}
+@media(max-width:370px){.brand{font-size:14px}.return{font-size:12px}.return svg{width:14px}}
+@media print{
+  :root{background:white;font-size:11pt}
+  header,nav,.open,.mnav,.related,.footnav{display:none}
+  .layout,.wrap{display:block;width:100%;padding:0}
+  main article[hidden],main article{display:block!important;border:0;margin:0;padding:0;break-before:page}
+  main article:first-child{break-before:auto}
+  h2,h3{break-after:avoid}dl>div,tr,li,.note{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="#overview" class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffbf35"/><path d="M5 28h18a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4M6 26v-6h5v-7h7l4 7v6zm8-10v4h5l-2-4zM19 14l7-8 3 1 5 13-2 1-6-10-5 6zM34 20l2 5-3 3h-8l4-4z" fill="#162025" fill-rule="evenodd"/></svg>作業データライブラリ</a>
+<a href="./index.html" id="return" class="return"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>ギャラリー<b>に戻る</b></span></a>
+</div></header>
+<div class="layout wrap">
+<nav class="side" aria-label="解説の目次">
+<a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 10h18M10 10v10"/></svg>データセット早見表</a>
+<h2>建機の記録</h2>
+<a href="#motion"><span>01</span>Fuxi Motion</a>
+<a href="#wika"><span>02</span>WIKA</a>
+<a href="#fly"><span>03</span>FlyWheel</a>
+<a href="#video"><span>04</span>Fuxi Video</a>
+<h2>ロボット・シミュレーション</h2>
+<a href="#adapti"><span>05</span>AdaptiGraph</a>
+<a href="#acwm"><span>06</span>ACWM-Phys</a>
+<a href="#uiuc"><span>07</span>UIUC Scooping</a>
+<a href="#ddbot"><span>08</span>DDBot</a>
+<a href="#gpwm"><span>09</span>ParticleWorlds / GPWM</a>
+<div class="common"><a href="#common"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h9l10 10-8 8L3 11zM8 8h.01"/></svg>ラベルと通信量</a></div>
+</nav>
+<nav class="mnav" aria-label="解説の選択"><label for="section">目次</label><select id="section">
+<option value="overview">データセット早見表</option>
+<option value="motion">Fuxi Motion</option>
+<option value="wika">WIKA</option>
+<option value="fly">FlyWheel</option>
+<option value="video">Fuxi Video</option>
+<option value="adapti">AdaptiGraph</option>
+<option value="acwm">ACWM-Phys</option>
+<option value="uiuc">UIUC Scooping</option>
+<option value="ddbot">DDBot</option>
+<option value="gpwm">ParticleWorlds / GPWM</option>
+<option value="common">ラベルと通信量</option>
+</select></nav>
+<main>
+<article id="overview">
+<div class="topline"><span>データセット早見表</span></div>
+<h1 tabindex="-1">元データと表示手順</h1>
+<p class="lead">データセット名を選ぶと、元ファイルの例、値の意味、画面に表示するまでの手順を確認できます。実際に記録された値と、表示用に計算・推定した値の違いも説明します。</p>
+<table aria-label="データセットごとの元データと表示内容">
+<thead><tr><th scope="col">データセット</th><th scope="col">元データ</th><th scope="col">ギャラリーでの表示</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#motion">Fuxi Motion</a></th><td><span>HDF5</span>実機のカメラ画像・高さ画像・関節角</td><td>画像と高さマップを並べ、関節角から建機の姿勢を描く。</td></tr>
+<tr><th scope="row"><a href="#wika">WIKA</a></th><td><span>MCAP</span>カメラ5台・IMU・車載センサー</td><td>近い時刻の映像とセンサー値をそろえ、アームの姿勢を推定する。</td></tr>
+<tr><th scope="row"><a href="#fly">FlyWheel</a></th><td><span>MP4・CSV</span>4視点の映像・左右レバーの入力</td><td>撮影時刻でファイルを束ね、映像に合わせてレバーを動かす。</td></tr>
+<tr><th scope="row"><a href="#video">Fuxi Video</a></th><td><span>MP4</span>積込作業の動画・撮影情報</td><td>車両や昼夜で絞り込み、指定した時刻の映像を表示する。</td></tr>
+<tr><th scope="row"><a href="#adapti">AdaptiGraph</a></th><td><span>ZIP 内の HDF5</span>粒子の座標・道具の姿勢・操作指令</td><td>複数の操作をつなぎ、3D点群と道具の軌跡を同時に再生する。</td></tr>
+<tr><th scope="row"><a href="#acwm">ACWM-Phys</a></th><td><span>MP4・PT</span>シミュレーション映像・操作系列</td><td>砂押しと注水では、押し板やカップの動きも3Dで描く。</td></tr>
+<tr><th scope="row"><a href="#uiuc">UIUC Scooping</a></th><td><span>PNG・CSV・Arrow</span>地形の写真・深度・力・操作条件・すくった量</td><td>試行番号でまとめ、すくう前の地形と操作中の力、結果を照合する。</td></tr>
+<tr><th scope="row"><a href="#ddbot">DDBot</a></th><td><span>MP4・PLY・NPY</span>実機とシミュレーションの映像・地形・移動指令</td><td>映像を比較し、目標や計測後の地形と指令軌道を別々に調べる。</td></tr>
+<tr><th scope="row"><a href="#gpwm">ParticleWorlds / GPWM</a></th><td><span>MP4</span>研究チームが編集した比較映像</td><td>予測手法や砂の湿り具合を変えたときの挙動を比べる。</td></tr>
+</tbody>
+</table>
+<div class="related"><a href="#common">作業ラベルの根拠と通信量の仕組みを見る</a></div>
+<div class="footnav"><a href="#motion">Fuxi Motion →</a></div>
+</article>
+<article id="motion">
+<div class="topline"><span>建機の記録　01</span><a class="open" href="./index.html#motion">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">Fuxi Motion</h1>
+<p class="lead">実機のカメラ画像と高さ画像を同じ時刻で見比べられます。横に表示する建機の3D図は、記録された関節角から計算しています。</p>
+<h2>元データの中身</h2>
+<p>1枚のカードに、実機の連続した記録を収めたHDF5ファイルが1つ対応します。次の例では、Nが記録した時刻の数です。</p>
+<div class="sample"><strong>ファイル例</strong><code>2025-07-02-03-02-52_main_img_cut_3.h5</code></div>
+<dl>
+<div><dt>images/main</dt><dd>メインのカメラ画像。例として、形状が N × 384 × 480 × 3 の場合は、各時刻に縦384、横480画素のカラー画像が1枚あります。解像度は車両によって変わります。</dd></div>
+<div><dt>images/elevation</dt><dd>LiDARの計測をもとに作成された高さ画像。1枚は200 × 200画素、各画素に8ビットの値が3つ入っています。</dd></div>
+<div><dt>qpos</dt><dd>ブーム、アーム、バケット、旋回の4つの関節角。単位はラジアンです。</dd></div>
+<div><dt>/action</dt><dd>対応を確認できた記録では、次の時刻の関節角に対応する値です。レバーの倒し方や油圧バルブの指令は読み取れません。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>時刻から画像の位置を求める</h3><p>ファイルの先頭情報から <code>/observation</code> または <code>/observations</code> 以下の配列の形と保存位置を調べます。毎秒10コマとして指定時刻をコマ番号に換算し、該当する画像を読みます。簡易再生では約0.5秒ごとに表示します。</p></li>
+<li><h3>カメラと高さ画像に色を付ける</h3><p>カメラ画像はBGR順の色をRGB順に並べ替えます。高さ画像で3チャンネルが同じ値のときは、値が小さい側を紫、大きい側を黄にします。「強調」ではそのコマの分布の下位2％から上位2％までを色の範囲に使います。元から色が付いている画像はその色を保ちます。</p></li>
+<li><h3>関節角から姿勢を描く</h3><p>「3D 姿勢」を開くと、機種ごとの寸法を使い、ブームに+1.0、アームに+1.5ラジアンの補正を加えて、ブームの根元から先端へ順に位置を計算します。<code>action</code> と次の <code>qpos</code> の対応が全軸で一意に確認できる場合だけ、次の姿勢を破線で重ねます。</p></li>
+</ol>
+<aside class="note"><h2>高さの色は何を表す？</h2><p>色が示すのは画像に保存された0〜255の値です。高さを何cmに換算できるか、どの値が欠測を表すかは確定していません。「強調」はコマごとに色の基準が変わるため、時刻をまたぐ比較には「カラー」が適しています。</p></aside>
+<div class="related"><a href="#common">作業ラベルの根拠を見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/fuxi-robot/excavator-motion" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/fuxi-robot/excavator-motion/blob/main/scripts/visualize.py" target="_blank" rel="noopener noreferrer">公開元の可視化コード<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#wika">WIKA →</a></div>
+</article>
+<article id="wika">
+<div class="topline"><span>建機の記録　02</span><a class="open" href="./index.html#wika">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">WIKA</h1>
+<p class="lead">5台のカメラ映像と、機体に取り付けたセンサーの値を一緒に確認できます。3D図では、センサーの向きと、そこから推定した建機の形を区別して見ます。</p>
+<h2>元データの中身</h2>
+<p>1つのMCAPファイルに、ROS 2のカメラやセンサーがそれぞれの時刻に送ったメッセージをまとめて記録しています。次の名前は、データの種類を表す「トピック」です。</p>
+<div class="sample"><strong>ファイル例</strong><code>20261008-130320_0.mcap</code></div>
+<dl>
+<div><dt>/camera/gmsl_1/image/encoded</dt><dd>番号1〜5のカメラ映像。H.264形式で圧縮された画像が、時刻とともに入っています。</dd></div>
+<div><dt>/imu1/data ・ /imu2/data</dt><dd>慣性計測装置（IMU）の向き。x、y、z、wの4つの値で回転を表します。</dd></div>
+<div><dt>/can3/decoded/msg_182 〜 184</dt><dd>車載ネットワークの3つの記録。順にブーム、アーム、バケットの傾斜角と仮定して使います。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>映像の再生位置を探す</h3><p>MCAPの末尾にある索引から、選んだカメラと指定時刻に対応するデータを探します。約1秒間隔の、単独で画像に戻せるコマ（IDR）をブラウザで復号します。</p></li>
+<li><h3>5視点とセンサーの時刻を合わせる</h3><p>各カメラで同じ時刻を指定し、読み出せたコマの時刻を各映像の右下に表示します。センサーは指定時刻に最も近く、時間差が0.3秒未満の記録を使います。</p></li>
+<li><h3>向きとアームの形を描く</h3><p>「3D 姿勢・IMU」では、IMUの回転を表す4つの値を正規化し、センサーのXYZ軸を描きます。建機の図では3部位の補正角から記録値を引き、部位の長さを仮定してつなぎます。旋回を使う場合はIMU 1の開始時からの向きの変化を使います。</p></li>
+</ol>
+<aside class="note"><h2>3D図の精度は？</h2><p>初期値では補正角を順に0°、0°、−135°、長さの比を1対0.50対0.22としています。機種固有の寸法、センサーの取付方向、信号の単位は未校正です。動きの傾向を追うための図で、バケット先端の実座標は測れません。</p></aside>
+<div class="related"><a href="#common">作業ラベルの根拠を見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/aiwika/Excavator-Embodied-Intelligence-Dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#fly">FlyWheel →</a></div>
+</article>
+<article id="fly">
+<div class="topline"><span>建機の記録　03</span><a class="open" href="./index.html#fly">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">FlyWheel</h1>
+<p class="lead">4台のカメラで撮影した作業映像と、オペレーターが左右のレバーをどう倒したかを見比べられます。</p>
+<h2>元データの中身</h2>
+<p>撮影日時を表す14桁のフォルダーごとに、映像とCSVを1回の収録としてまとめます。例の日時は2025年8月28日13時21分09秒です。</p>
+<div class="sample"><strong>ファイル例</strong><code>D01_20250828132109.mp4　／　D05_20250828132109.csv</code></div>
+<dl>
+<div><dt>D01 〜 D04 ・ MP4</dt><dd>毎秒25コマのカメラ映像。視点の名前には元のカメラ番号を使います。</dd></div>
+<div><dt>D05 ・ CSV</dt><dd>約40ミリ秒ごとの時刻、左右を区別する <code>marker_id</code>、横と縦の倒し量 <code>normalized_x</code> と <code>normalized_y</code> を記録しています。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>収録単位でまとめる</h3><p>ファイル名の日時が異なる場合も、同じフォルダー内の動画とCSVを1枚のカードにまとめます。詳細の「全視点」で4台の映像を並べられます。</p></li>
+<li><h3>再生時刻に対応する行を探す</h3><p>映像の先頭とCSVの最初の時刻をそれぞれ0秒とします。各レバーについて再生時刻の前後20ミリ秒以内で最も近い行を選びます。該当する行がない場合は「—」と表示します。</p></li>
+<li><h3>入力をレバー図に変換する</h3><p>−1から1までの値を図上の位置に変換します。左（ID 1）は横が旋回、縦がアーム、右（ID 0）は横がバケット、縦がブームに対応します。</p></li>
+</ol>
+<aside class="note"><h2>レバーの動きと機体の動き</h2><p>レバーが示すのは操作入力です。関節の実際の角度や土砂から受ける力は分かりません。映像とCSVは開始点を合わせているため、厳密な時間差の測定には同期の検証が必要です。</p></aside>
+<div class="related"><a href="#common">作業ラベルの根拠を見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/FlywheelAI/excavator-dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/FlywheelAI/excavator-dataset/tree/main/20250828132109" target="_blank" rel="noopener noreferrer">収録フォルダーの例<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#video">Fuxi Video →</a></div>
+</article>
+<article id="video">
+<div class="topline"><span>建機の記録　04</span><a class="open" href="./index.html#video">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">Fuxi Video</h1>
+<p class="lead">積込作業を撮影した動画を車両や昼夜で探し、気になる動作の前後を再生できます。</p>
+<h2>元データの中身</h2>
+<p>1枚のカードが1本のMP4に対応します。動画ファイル名に車両、撮影日時、昼夜、区分が含まれます。</p>
+<div class="sample"><strong>ファイル例</strong><code>videos/306/306-250531-140636-141150-day-B.mp4</code></div>
+<dl>
+<div><dt>306 ・ 250531</dt><dd>車両番号306、撮影日は2025年5月31日です。</dd></div>
+<div><dt>140636 ・ 141150</dt><dd>撮影開始は14時06分36秒、終了は14時11分50秒です。</dd></div>
+<div><dt>day ・ B</dt><dd>日中に撮影した動画で、公開元の区分はBです。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>ファイル名を一覧に変換する</h3><p>車両ごとのフォルダーからMP4を探し、ファイル名の情報を日付や昼夜の絞り込みに使います。</p></li>
+<li><h3>ドラッグした時刻の映像を出す</h3><p>MP4内の索引で映像の位置を探します。ドラッグ中は近くのキーフレームを先に表示し、操作を止めると指定時刻に近い画像に更新します。</p></li>
+<li><h3>確認した区間に作業名を付ける</h3><p>一部の動画は冒頭から約1.5秒間隔で画像を抜き出して作業を判定しています。例の動画では、開始から13.5〜16.5秒の区間に「排土」という推定ラベルがあります。</p></li>
+</ol>
+<aside class="note"><h2>「積込」と「排土」が両方付く理由</h2><p>「積込」は収録全体の目的です。その中に掘削、旋回、排土などの短い動作が含まれます。公開元による全区間の動作注釈はなく、映像からの判定も一部の区間に限られます。</p></aside>
+<div class="related"><a href="#common">作業ラベルの根拠を見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/fuxi-robot/excavator-video" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#adapti">AdaptiGraph →</a></div>
+</article>
+<article id="adapti">
+<div class="topline"><span>シミュレーション　05</span><a class="open" href="./index.html#adapti">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">AdaptiGraph</h1>
+<p class="lead">「粒状物」の3D点群は、シミュレーションで保存された粒子のXYZ座標を直接描いたものです。右側には、その粒子を動かした道具の位置と操作指令を表示します。</p>
+<h2>元データの中身</h2>
+<p>粒状物・布・ロープは各100試行を掲載しています。1枚のカードが1試行、試行フォルダー内のHDF5ファイル1つが1操作に対応します。</p>
+<div class="sample"><strong>ファイル例</strong><code>granular.zip → granular/000000/01.h5 〜 05.h5</code></div>
+<dl>
+<div><dt>positions</dt><dd>各コマの全粒子の座標。配列の順は「保存コマ数 × 粒子数 × XYZの3成分」です。Y軸を上向きにして描きます。</dd></div>
+<div><dt>eef_states</dt><dd>各コマの道具の位置と向きなどを記録した14成分の状態です。道具に複数の部品がある場合は、部品ごとに値があります。</dd></div>
+<div><dt>action</dt><dd>水平面上で指定した操作の始点と終点を表す4つの数値です。点群の座標系に合わせるため、各点の2番目の値の符号を反転してZとして使います。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>試行ごとに操作を並べる</h3><p>ZIPの末尾にある目次を読み、初期状態の00を除いて操作番号順に並べます。各ファイルの保存コマ数を調べ、試行全体を1本のスライダーにまとめます。</p></li>
+<li><h3>同じコマの点群と道具を描く</h3><p>選んだ操作の必要な部分を展開します。左には粒子を描きます。道具の位置と向きに加え、基準点から先端までの距離と方向を使って先端位置を計算します。右ではその軌跡を水色で、操作指令を破線で描きます。「点群に道具を重ねる」でも確認できます。</p></li>
+<li><h3>操作の区切りを保って連続再生する</h3><p>粒状物の試行000は37、34、39、31、33コマの計174コマです。「操作 2」を押すと全体の38コマ目に移ります。各操作の最後の「静置後」では道具を隠し、次の動作開始点まで架空の経路を引かないようにしています。</p></li>
+</ol>
+<aside class="note"><h2>「等速」で1秒は何コマ？</h2><p>保存間隔が一定でないため、等速では保存された順に毎秒8コマを送り、間の動きは補間しません。表示時間から実際の速度は求められません。「公式デモ」の動画は別の資料で、点群の試行番号との対応は確認されていません。</p></aside>
+<div class="related"><a class="" href="./index.html#adapti/granular/000">粒状物の試行000を開く</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/boeyyyy/AdaptiGraph-data" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://robopil.github.io/adaptigraph/" target="_blank" rel="noopener noreferrer">研究プロジェクト<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/Boey-li/AdaptiGraph/blob/main/src/dynamics/preprocess/preprocess.py" target="_blank" rel="noopener noreferrer">座標の前処理<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/Boey-li/AdaptiGraph/blob/main/src/sim/sim_env/flex_env.py" target="_blank" rel="noopener noreferrer">シミュレーションの実装<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#acwm">ACWM-Phys →</a></div>
+</article>
+<article id="acwm">
+<div class="topline"><span>シミュレーション　06</span><a class="open" href="./index.html#acwm">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">ACWM-Phys</h1>
+<p class="lead">操作を加えたときに砂、水、布などがどう動くかを動画で確認できます。砂を押す操作と水を注ぐ操作では、動画の横に道具の3D図も表示できます。</p>
+<h2>元データの中身</h2>
+<p>1本のMP4が1試行です。同じ条件で行った複数試行の操作データは、PyTorchの配列ファイルにまとめて保存されています。</p>
+<div class="sample"><strong>ファイル例</strong><code>particle/push_sand/ind_train/episode_0.mp4　＋　同じフォルダーの metadata.pt</code></div>
+<dl>
+<div><dt>episode_0.mp4</dt><dd>例は粒子系（particle）の砂押し（push_sand）、学習用（ind_train）の試行0です。テスト用には分布内（ind_test）と分布外（ood_test）があります。</dd></div>
+<div><dt>push_sand ・ actions</dt><dd>64コマ × 7成分。押し板のXYZ位置と、向きを表す4成分（qx、qy、qz、qw）です。各行にその時刻の位置が入っています。</dd></div>
+<div><dt>pour_water ・ actions</dt><dd>300コマ × 4成分。カップのXYZ方向の移動量と傾きの変化量です。こちらは前の時刻からの増分です。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>実在する動画を一覧にする</h3><p>粒子、変形体、剛体、ロボットの運動から選んだ種類だけを検索します。試行番号には欠番があるため、公開元で見つかったMP4を並べます。</p></li>
+<li><h3>動画に対応する操作を読む</h3><p>「3D 操作指令」を選ぶと、動画のパスと配列の保存位置を照合した対応表から <code>metadata.pt</code> 内の必要な数値だけを読みます。対応表とファイルは同じ公開版を使います。</p></li>
+<li><h3>押し板とカップを別々の方法で描く</h3><p>押し板は各行の位置をそのまま使い、回転の4成分からY軸まわりの角度を計算します。カップは初めに直立していると仮定し、移動量と傾きの変化を順に足して姿勢を求めます。</p></li>
+<li><h3>映像の時刻に合わせる</h3><p>毎秒10コマとして操作列の長さと動画の長さを照合し、差が0.04秒以内なら再生中のコマに対応する操作を表示します。通過した経路は水色、これからの経路は破線です。</p></li>
+</ol>
+<aside class="note"><h2>3D表示で分かる範囲</h2><p>数値は最初のコマを基準とする相対変位と角度です。道具の大きさは模式的で、砂や水の粒子を動画から復元する処理は行っていません。操作の対応が確認できない試行は動画だけを表示します。</p></aside>
+<div class="related"><a class="" href="./index.html#acwm">ACWM-Phys をギャラリーで見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/t1an/ACWM-Phys" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/t1an/ACWM-Phys/tree/4017e5f5900a7a8590d4e944b6a84f55df75a0c1/particle" target="_blank" rel="noopener noreferrer">対応表を作成した公開版<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#uiuc">UIUC Scooping →</a></div>
+</article>
+<article id="uiuc">
+<div class="topline"><span>ロボットの実験　07</span><a class="open" href="./index.html#uiuc">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">UIUC Scooping</h1>
+<p class="lead">2枚の画像はどちらも、すくう前の同じ地形です。そこに、どこをどうすくったか、途中でどんな力がかかったか、最後にどれだけ取れたかを結び付けています。</p>
+<h2>元データの中身</h2>
+<p>地形67種類について各100回、計6,700試行があります。例の3ファイルはすべて「地形1の試行1」です。</p>
+<div class="sample"><strong>ファイル例</strong><code>terrain_1_sample_1_rgb.png　／　terrain_1_sample_1_depth.png　／　terrain_1_sample_1_ft.csv</code></div>
+<dl>
+<div><dt>_rgb.png ・ _depth.png</dt><dd>上から撮影した操作前のカラー写真と、同じ視点の深度画像。深度は1280 × 720画素の16ビットPNGで、カメラからの距離を画像ごとに正規化しています。</dd></div>
+<div><dt>_ft.csv</dt><dd>すくい取り中に記録された力とトルクの6列です。1行にその時点の6成分が入ります。</dd></div>
+<div><dt>.arrow</dt><dd>試行ごとの数値を保存した表です。深度画像の最小・最大値、開始位置の横・縦座標、向き、すくう深さ、剛性の設定、すくった体積の8項目を使います。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>地形番号と試行番号で結び付ける</h3><p>両方の番号が一致する画像とCSVを組にします。27分割されたArrowの表から、対応する試行の数値を読み取ります。</p></li>
+<li><h3>すくう前の画像に開始位置を示す</h3><p>左上を原点として <code>pixel_x</code>、<code>pixel_y</code> の位置を示します。深度画像の初期表示は、中央部の0以外の値の上下2％を除いた範囲を使い、近い側を紫、遠い側を黄、値0を黒で表示します。</p></li>
+<li><h3>条件と結果を読みやすい単位に直す</h3><p>向き（yaw）はラジアンから度へ、すくう深さはmからmmへ換算します。剛性は0または1の設定値です。結果の <code>scooped_volume</code> はm³を100万倍してcm³にします。</p></li>
+<li><h3>操作中の変化を確認する</h3><p>「操作中の力・トルクをグラフで見る」を開くとCSVを読み、横軸を記録順として6本のグラフを描きます。縦軸の範囲は列ごとに違います。</p></li>
+</ol>
+<aside class="note"><h2>色とグラフを比べるとき</h2><p>深度は1枚の画像の中での相対値です。別の試行の同じ色が同じ距離を表すとは限りません。CSVは各軸の定義、単位、記録周期を確認できていないため、波形の変化を行番号で追ってください。</p></aside>
+<div class="related"><a class="" href="./index.html#uiuc">UIUC Scooping をギャラリーで見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://huggingface.co/datasets/pthangeda/scooping-dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#ddbot">DDBot →</a></div>
+</article>
+<article id="ddbot">
+<div class="topline"><span>実機とシミュレーション　08</span><a class="open" href="./index.html#ddbot">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">DDBot</h1>
+<p class="lead">まず「映像を比較」で実機とシミュレーションの動きを見比べます。作りたい地形は「地形・写真」、ロボットに与えた移動量は「指令軌道」で調べられます。</p>
+<h2>元データの中身</h2>
+<p>例は土の課題0で目標にした地形です。DDBotでは映像、地形、指令が別々のファイルに分かれています。すべての映像に対応する地形や軌道があるわけではありません。</p>
+<div class="sample"><strong>ファイル例</strong><code>data/task-targets/soil/pcd_0_cropped_norm_z_aligned_res40.ply</code></div>
+<dl>
+<div><dt>MP4 ・ 37本</dt><dd>実機映像25本とシミュレーション映像12本です。同じ材料と課題でも、最適化の条件や試行が違う映像があります。</dd></div>
+<div><dt>PLY ・ 高さのNPY</dt><dd>PLYは土砂表面の点のXYZ座標、NPYは地面を40 × 40マスに区切って保存した各マスの高さです。目標地形8件と物性同定で操作後に計測した地形4件があります。</dd></div>
+<div><dt>軌道のNPY ・ 17本</dt><dd>1行に0.01秒分の6成分の移動指令を記録しています。土の3課題を5通りの乱数の初期値で最適化した15本と、土・砂に共通の物性同定用2本です。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>同じ条件の動画を組にする</h3><p>保存フォルダーが同じで、材料、課題、最適化の条件がそろう映像を、土4組と砂3組にまとめます。「比較する」で両方を先頭から同時再生します。各動画はそれぞれの長さで進みます。</p></li>
+<li><h3>目標と実測を分けて表示する</h3><p>土と砂のそれぞれに、目標のT0・T1・T2・MT0があります。写真も目標の形を示します。物性同定の地形は、土砂の性質を推定・検証するために実際に操作した後の計測結果です。</p></li>
+<li><h3>土砂の表面を点と色で描く</h3><p>通常はPLYの1,600点を描き、高密度版（約10〜11 MB）は選んだときだけ読みます。高さマップでは保存値をmからmmに換算し、値0のマスは灰色、低い側を青、高い側を黄〜橙で描きます。比較一覧の色の範囲は20〜140 mmで共通です。</p></li>
+<li><h3>移動指令をつないで軌道にする</h3><p>各行の先頭3成分をXYZ方向の移動量として、原点から順に足してmmに換算します。回転や機体の動作制約は含めていないので、実際に計測した先端軌跡とは区別してください。</p></li>
+</ol>
+<aside class="note"><h2>左右の映像は同じ瞬間？</h2><p>同じ条件での比較です。同一の試行かは確認できず、撮影時刻も同期していません。「目標」は作りたい形を示しているため、左の実機がその形に到達したかは映像と目標図だけでは判断できません。</p></aside>
+<div class="related"><a class="" href="./index.html#ddbot/terrain/soil-0/height">土の目標地形 T0</a><a class="" href="./index.html#ddbot/tracks/soil-0-0">土の課題0の指令軌道</a></div>
+<div class="sources"><strong>出典</strong><a href="https://github.com/IanYangChina/DDBot-IEEE-TRO-2025" target="_blank" rel="noopener noreferrer">公開リポジトリ<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/IanYangChina/DDBot-IEEE-TRO-2025/tree/main/data" target="_blank" rel="noopener noreferrer">公開されている地形と軌道<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#gpwm">ParticleWorlds / GPWM →</a></div>
+</article>
+<article id="gpwm">
+<div class="topline"><span>公式デモ　09</span><a class="open" href="./index.html#gpwm">ギャラリーで見る<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">ParticleWorlds / GPWM</h1>
+<p class="lead">ここで見られるのは、研究チームが公開した比較動画12本です。粒状物の山を押す計画の違いと、乾いた砂や湿った砂の崩れ方を観察できます。</p>
+<h2>元データの中身</h2>
+<p>研究ページに掲載された映像の目録から、次の2種類を選んでいます。1枚のカードが、公開元ですでに編集された1本のMP4です。</p>
+<div class="sample"><strong>ファイル例</strong><code>data/rwvideo.json → media/rw_pile_ep025_lno.8be2b0e027.mp4</code></div>
+<dl>
+<div><dt>plan_pile ・ 8本</dt><dd>試行025と033のそれぞれに、LNO、Noise CEM、Action CEM（以上GPWM）、Action CEM（PointWorld）の4通りがあります。動画内で予測とシミュレーション上の実行結果を比較できます。</dd></div>
+<div><dt>materials ・ 4本</dt><dd>「砂の城に球を落とす」と「砂の球を落とす」の2場面があり、それぞれ乾いた砂と湿った砂の映像があります。</dd></div>
+</dl>
+<h2>画面に表示するまで</h2>
+<ol>
+<li><h3>比較条件をカードに付ける</h3><p>目録のファイルと試行番号、手法、材料の対応をあらかじめ整理し、「予測と実行」「材質比較」に分けています。</p></li>
+<li><h3>選んだ映像を再生する</h3><p>公式サイトのMP4から表示に必要な部分を取得します。各映像内の予測や比較図も公開元が作成したものです。</p></li>
+<li><h3>一つの条件だけ変えて見比べる</h3><p>たとえば試行025で手法を変えて、押した後の山の形が予測とどのくらい合うかを見ます。材質を比べるときは、同じ場面の乾いた砂と湿った砂を選びます。</p></li>
+</ol>
+<aside class="note"><h2>「元データ未公開」の意味</h2><p>このギャラリーではParticleWorldsの元データの配布先を確認できていません。閲覧できるのは公式デモのみです。モデルの実行や、各コマの粒子座標・操作指令の抽出は行っていません。</p></aside>
+<div class="related"><a class="" href="./index.html#gpwm">ParticleWorlds / GPWM をギャラリーで見る</a></div>
+<div class="sources"><strong>出典</strong><a href="https://robertren1122.github.io/gpwm/" target="_blank" rel="noopener noreferrer">GPWM 公式デモ<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://robertren1122.github.io/gpwm/data/rwvideo.json" target="_blank" rel="noopener noreferrer">公開元の動画目録<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← 早見表</a><a href="#common">ラベルと通信量 →</a></div>
+</article>
+<article id="common">
+<div class="topline"><span>共通の仕組み</span></div>
+<h1 tabindex="-1">ラベルと通信量の見方</h1>
+<p class="lead">カードの作業名には、収録全体の目的を表すものと、特定の時間帯の動きを表すものがあります。建機の映像で「いつ何をしたか」を調べるときは、判定の根拠も確認してください。</p>
+<h2>作業名の根拠</h2>
+<dl>
+<div><dt>収録タスク</dt><dd>「積込」など、収録全体の目的です。研究用データの課題や材料は、公開元のファイル名、フォルダー、説明などに基づきます。</dd></div>
+<div><dt>公式注釈</dt><dd>WIKAの公開元が付けた動作区間を、接近、掘削、運搬、排土などの日本語で表示します。公式の区間と重なる映像判定は採用しません。</dd></div>
+<div><dt>センサー推定</dt><dd>Fuxi Motionの関節角やFlyWheelのレバー入力を使って、待機、旋回、操作中などを推定した区間です。</dd></div>
+<div><dt>映像判定</dt><dd>一部の映像から間隔をあけて取り出した画像をもとに、何をしているかを判定しました。動作の開始・終了時刻は目安です。ラベルがない時間も、作業中の可能性があります。</dd></div>
+<div><dt>画面変化</dt><dd>主映像の再生中にコマの変化から静止や動きを判定します。カメラの揺れも含みます。結果は再読み込みで消えます。</dd></div>
+</dl>
+<h2>「待機」「旋回」をどう推定する？</h2>
+<p><strong>Fuxi Motion</strong> では、関節の動きが小さい状態が2秒以上続く区間を待機、1秒間の旋回角の最大値と最小値の差が0.13ラジアン以上の区間を旋回とします。</p>
+<p style="margin-top:12px"><strong>FlyWheel</strong> では、左右の入力が20組以上そろう1秒間を対象にします。全軸の絶対値が0.08未満の記録が9割以上ある状態が2秒以上続くと待機、左レバーの横入力の絶対値が0.30を超える記録が4割以上あると旋回と推定します。昼帯は記録時刻の6時以上18時未満です。</p>
+<h2>一覧から詳細を開くまで</h2>
+<ol>
+<li><h3>ファイルの一覧を用意する</h3><p>データセットによって、公開元から取得するファイル一覧と、あらかじめ整理した目録を使い分けます。ギャラリーのHTMLに動画や点群の本体は含めていません。</p></li>
+<li><h3>画面に必要な分を取得する</h3><p>自動読み込みが有効なときは、表示範囲のカードから順にサムネイルを読み込みます。大きなファイルは可能な範囲で位置を指定して一部分ずつ取得し、画像やグラフをブラウザで描きます。画像や小さなファイルは全体を取得することもあります。</p></li>
+<li><h3>通信量を確認する</h3><p>ギャラリー上部の「通信量」で上限とサムネイルの自動読み込みを変更できます。初期設定はページを開いてから1 GB、このブラウザの直近30日間で50 GBです。いずれかを超えるリクエストは送信前に停止します。</p></li>
+</ol>
+<aside class="note"><h2>表示される通信量は概算です</h2><p>取得を予約した量を先に加算するため、中断した分が含まれることがあります。集計はブラウザごとで、公開元のアカウント全体の利用量とは異なります。この解説ページを読むだけで画像や動画、点群を取得することはありません。</p></aside>
+<div class="footnav"><a href="#overview">← 早見表</a></div>
+</article>
+</main>
+</div>
+<script>
+(() => {
+  const pages = [...document.querySelectorAll('main article')];
+  const picker = document.getElementById('section');
+  const links = document.querySelectorAll('.side a');
+  function show() {
+    const page = pages.find(p => p.id === location.hash.slice(1)) || pages[0];
+    for (const p of pages) p.hidden = p !== page;
+    for (const link of links) {
+      if (link.hash === '#' + page.id) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    picker.value = page.id;
+    const gallery = page.querySelector('.open');
+    document.getElementById('return').href = gallery ? gallery.href : './index.html';
+    const heading = page.querySelector('h1');
+    document.title = heading.textContent + ' | 作業データライブラリ';
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  picker.addEventListener('change', () => { location.hash = picker.value; });
+  window.addEventListener('hashchange',show);
+  show();
+})();
+</script>
+</body>
+</html>
