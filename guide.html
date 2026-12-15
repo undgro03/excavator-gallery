@@ -123,7 +123,7 @@ td span{display:block;color:var(--muted);font-size:12px}
   ol li:not(:last-child):after{left:12px;top:31px}
   .sample{display:block;padding:10px 12px}
   .sample strong{display:block;margin-bottom:3px}
-  .sample code{display:block;word-break:break-all}
+  .sample code{display:block;overflow-wrap:anywhere}
   .note{padding:13px}
   table,tbody,tr,td,th{display:block}
   thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
@@ -142,12 +142,35 @@ td span{display:block;color:var(--muted);font-size:12px}
   main article:first-child{break-before:auto}
   h2,h3{break-after:avoid}dl>div,tr,li,.note{break-inside:avoid}
 }
+header .return{margin-left:auto;margin-right:14px}
+:lang(en) .side h2{letter-spacing:.03em}
+@media(max-width:590px){
+  header .wrap{flex-wrap:wrap;padding:12px 0;gap:8px}
+  header .brand{font-size:15px}
+  header .return{order:3;width:100%;font-size:12px}
+  header .languages{margin-left:auto}
+  html[lang=en] td:last-child:before{content:"Display"}
+  html[lang=en] td span{display:block}
+}
+@media(max-width:364px){header .brand{font-size:13px}header .brand .logo{width:24px;height:24px}}
+</style>
+<style>
+.languages{display:inline-flex;align-items:stretch;flex-shrink:0;padding:3px;border:1px solid #d4dce2;background:#f1f4f6;border-radius:9px;gap:2px}
+.languages button{appearance:none;border:0;background:transparent;cursor:pointer;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;white-space:nowrap;padding:6px 10px;color:#3d5261;border-radius:6px;min-height:29px}
+.languages button:hover{background:#e0e7eb}
+.languages button[aria-pressed=true]{color:white;background:#20313b}
+.languages button:focus-visible{outline:3px solid #2370be;outline-offset:2px}
+@media(max-width:980px){.languages button{padding:5px 8px;font-size:12px}}
+@media(max-width:420px){.languages button{padding:5px 6px}}
+@media print{.languages{display:none}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a href="#overview" class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffbf35"/><path d="M5 28h18a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4M6 26v-6h5v-7h7l4 7v6zm8-10v4h5l-2-4zM19 14l7-8 3 1 5 13-2 1-6-10-5 6zM34 20l2 5-3 3h-8l4-4z" fill="#162025" fill-rule="evenodd"/></svg>作業データライブラリ</a>
 <a href="./index.html" id="return" class="return"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>ギャラリー<b>に戻る</b></span></a>
+<span class="languages"></span>
 </div></header>
 <div class="layout wrap">
 <nav class="side" aria-label="解説の目次">
@@ -435,29 +458,385 @@ td span{display:block;color:var(--muted);font-size:12px}
 </article>
 </main>
 </div>
+<template id="english">
+<div class="layout wrap">
+<nav class="side" aria-label="Guide contents">
+<a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 10h18M10 10v10"/></svg>Dataset overview</a>
+<h2>Excavator recordings</h2>
+<a href="#motion"><span>01</span>Fuxi Motion</a>
+<a href="#wika"><span>02</span>WIKA</a>
+<a href="#fly"><span>03</span>FlyWheel</a>
+<a href="#video"><span>04</span>Fuxi Video</a>
+<h2>Robotics and simulation</h2>
+<a href="#adapti"><span>05</span>AdaptiGraph</a>
+<a href="#acwm"><span>06</span>ACWM-Phys</a>
+<a href="#uiuc"><span>07</span>UIUC Scooping</a>
+<a href="#ddbot"><span>08</span>DDBot</a>
+<a href="#gpwm"><span>09</span>ParticleWorlds / GPWM</a>
+<div class="common"><a href="#common"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h9l10 10-8 8L3 11zM8 8h.01"/></svg>Labels and data usage</a></div>
+</nav>
+<nav class="mnav" aria-label="Select guide section"><label for="section">Contents</label><select id="section">
+<option value="overview">Dataset overview</option>
+<option value="motion">Fuxi Motion</option>
+<option value="wika">WIKA</option>
+<option value="fly">FlyWheel</option>
+<option value="video">Fuxi Video</option>
+<option value="adapti">AdaptiGraph</option>
+<option value="acwm">ACWM-Phys</option>
+<option value="uiuc">UIUC Scooping</option>
+<option value="ddbot">DDBot</option>
+<option value="gpwm">ParticleWorlds / GPWM</option>
+<option value="common">Labels and data usage</option>
+</select></nav>
+<main>
+<article id="overview">
+<div class="topline"><span>Dataset overview</span></div>
+<h1 tabindex="-1">Data and display guide</h1>
+<p class="lead">Choose a dataset to see sample files, what the recorded values mean, and how the gallery turns them into images, graphs, or 3D views. Each guide explains which values come from the source and which the gallery calculates or estimates.</p>
+<table aria-label="Source data and gallery views for each dataset">
+<thead><tr><th scope="col">Dataset</th><th scope="col">Source data</th><th scope="col">What the gallery shows</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#motion">Fuxi Motion</a></th><td><span>HDF5</span>Camera images, elevation images, and joint angles</td><td>View camera images and height maps side by side with a 3D pose calculated from joint angles.</td></tr>
+<tr><th scope="row"><a href="#wika">WIKA</a></th><td><span>MCAP</span>Five cameras, IMUs, and onboard sensors</td><td>Match camera frames with nearby sensor readings and estimate the arm pose.</td></tr>
+<tr><th scope="row"><a href="#fly">FlyWheel</a></th><td><span>MP4, CSV</span>Four camera views and left and right joystick inputs</td><td>Group files by recording time and replay the joystick inputs alongside the videos.</td></tr>
+<tr><th scope="row"><a href="#video">Fuxi Video</a></th><td><span>MP4</span>Loading footage and recording details</td><td>Filter by machine or time of day and jump to a specific moment.</td></tr>
+<tr><th scope="row"><a href="#adapti">AdaptiGraph</a></th><td><span>HDF5 in ZIP files</span>Particle coordinates, tool poses, and action commands</td><td>Play the 3D point cloud and tool path together across a sequence of actions.</td></tr>
+<tr><th scope="row"><a href="#acwm">ACWM-Phys</a></th><td><span>MP4, PT</span>Simulation videos and action sequences</td><td>Watch the pushing plate or cup move in 3D during sand pushing and water pouring.</td></tr>
+<tr><th scope="row"><a href="#uiuc">UIUC Scooping</a></th><td><span>PNG, CSV, Arrow</span>Terrain photos, depth, forces, scoop settings, and volume</td><td>Match the initial terrain, forces during scooping, and final volume by trial.</td></tr>
+<tr><th scope="row"><a href="#ddbot">DDBot</a></th><td><span>MP4, PLY, NPY</span>Real and simulated videos, terrain, and motion commands</td><td>Compare videos and inspect target terrain, measured terrain, and commanded paths separately.</td></tr>
+<tr><th scope="row"><a href="#gpwm">ParticleWorlds / GPWM</a></th><td><span>MP4</span>Comparison videos edited by the research team</td><td>Compare prediction methods and see how dry and damp sand behave.</td></tr>
+</tbody>
+</table>
+<div class="related"><a href="#common">How labels and data usage work</a></div>
+<div class="footnav"><a href="#motion">Fuxi Motion →</a></div>
+</article>
+<article id="motion">
+<div class="topline"><span>Excavator recordings · 01</span><a class="open" href="./index.html#motion">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">Fuxi Motion</h1>
+<p class="lead">Compare a camera image and an elevation image from the same instant. The gallery uses the recorded joint angles to draw the excavator’s 3D pose.</p>
+<h2>Inside the source files</h2>
+<p>Each card represents one HDF5 file from a continuous recording of a real excavator. In the example below, N is the number of recorded time steps.</p>
+<div class="sample"><strong>Example</strong><code>2025-07-02-03-02-52_main_img_cut_3.h5</code></div>
+<dl>
+<div><dt>images/main</dt><dd>Main camera images. An array of shape N × 384 × 480 × 3 contains one color image 384 pixels high and 480 pixels wide per time step. Resolution varies by machine.</dd></div>
+<div><dt>images/elevation</dt><dd>Elevation images derived from LiDAR measurements. Each 200 × 200 image stores three 8-bit values per pixel.</dd></div>
+<div><dt>qpos</dt><dd>Four joint angles in radians for the boom, arm, bucket, and swing.</dd></div>
+<div><dt>/action</dt><dd>In recordings where the gallery can verify the alignment, these values match the joint angles at the next time step. They do not tell you the joystick positions or hydraulic valve commands.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Find the frame for a given time</h3><p>The gallery reads the file header to locate the arrays and their dimensions under <code>/observation</code> or <code>/observations</code>. It converts the requested time to a frame number at 10 frames per second, then reads that image. Preview playback updates about every 0.5 seconds.</p></li>
+<li><h3>Display the camera image and color the height map</h3><p>The gallery rearranges the camera’s BGR channels into RGB. When all three elevation channels agree, it maps low values to purple and high values to yellow. Contrast mode stretches the scale between each frame’s 2nd and 98th percentiles. Images that already contain color keep their original colors.</p></li>
+<li><h3>Calculate the pose from joint angles</h3><p>The 3D pose view uses the dimensions of each machine model. It adds 1.0 radian to the boom angle and 1.5 radians to the arm angle, then calculates positions from the boom base to the bucket tip. The next pose appears as a dashed outline only when <code>action</code> and the next <code>qpos</code> have a unique alignment across all four axes.</p></li>
+</ol>
+<aside class="note"><h2>What do the height map colors mean?</h2><p>The colors represent stored values from 0 to 255. The conversion to centimeters and the missing-data code are unknown. For comparisons over time, use Color mode for a fixed scale. Contrast mode changes the scale for each frame.</p></aside>
+<div class="related"><a href="#common">How activity labels are assigned</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/fuxi-robot/excavator-motion" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/fuxi-robot/excavator-motion/blob/main/scripts/visualize.py" target="_blank" rel="noopener noreferrer">Publisher’s visualization code<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#wika">WIKA →</a></div>
+</article>
+<article id="wika">
+<div class="topline"><span>Excavator recordings · 02</span><a class="open" href="./index.html#wika">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">WIKA</h1>
+<p class="lead">Follow five camera views alongside readings from sensors on the excavator. The 3D view shows the sensors’ orientations and an estimate of the excavator’s pose.</p>
+<h2>Inside the source files</h2>
+<p>One MCAP file stores timestamped ROS 2 messages from the cameras and sensors. Each message stream has a name called a topic.</p>
+<div class="sample"><strong>Example</strong><code>20261008-130320_0.mcap</code></div>
+<dl>
+<div><dt>/camera/gmsl_1/image/encoded</dt><dd>Cameras 1 through 5 record H.264 video with timestamps.</dd></div>
+<div><dt>/imu1/data and /imu2/data</dt><dd>Each inertial measurement unit (IMU) reports its orientation as four values (x, y, z, w).</dd></div>
+<div><dt>/can3/decoded/msg_182 to 184</dt><dd>The gallery treats these three onboard signals as the inclinations of the boom, arm, and bucket, respectively.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Locate a video frame</h3><p>The index at the end of the MCAP file locates data for the selected camera and time. The browser decodes frames that can stand alone (IDR frames), typically recorded about once a second.</p></li>
+<li><h3>Align the five views and sensor readings</h3><p>The gallery requests the same time for each camera. The lower right corner of each view shows the actual frame time. For each sensor, the gallery uses the nearest reading if it is less than 0.3 seconds from the requested time.</p></li>
+<li><h3>Draw the sensor axes and arm</h3><p>The 3D pose &amp; IMU view normalizes each set of four orientation values and draws the sensor’s XYZ axes. For each arm segment, the gallery subtracts the recorded angle from a correction angle, then joins the segments using assumed lengths. With swing enabled, it uses the change in IMU 1’s heading since the start of the recording.</p></li>
+</ol>
+<aside class="note"><h2>How accurate is the 3D pose?</h2><p>The default angle corrections for the boom, arm, and bucket are 0°, 0°, and −135°. The relative lengths are 1, 0.50, and 0.22. Machine dimensions, sensor mounting angles, and signal units still need calibration. Use this view to follow motion trends. It cannot give the bucket tip’s real-world coordinates.</p></aside>
+<div class="related"><a href="#common">How activity labels are assigned</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/aiwika/Excavator-Embodied-Intelligence-Dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#fly">FlyWheel →</a></div>
+</article>
+<article id="fly">
+<div class="topline"><span>Excavator recordings · 03</span><a class="open" href="./index.html#fly">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">FlyWheel</h1>
+<p class="lead">Watch the operation from four cameras alongside the operator’s left and right joystick inputs.</p>
+<h2>Inside the source files</h2>
+<p>The gallery groups videos and a CSV file by their folder’s 14-digit timestamp. The example is from August 28, 2025 at 13:21:09.</p>
+<div class="sample"><strong>Example</strong><code>D01_20250828132109.mp4 and D05_20250828132109.csv</code></div>
+<dl>
+<div><dt>D01–D04 · MP4</dt><dd>Four camera feeds at 25 frames per second. The views keep their original camera numbers.</dd></div>
+<div><dt>D05 · CSV</dt><dd>Every 40 milliseconds or so, the log records a timestamp, the joystick ID <code>marker_id</code>, and the horizontal and vertical inputs <code>normalized_x</code> and <code>normalized_y</code>.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Group files by recording</h3><p>Videos and the CSV file in one folder share a card even when their filename timestamps differ. Open the detail view and select All views to see the four cameras side by side.</p></li>
+<li><h3>Find the row for the playback time</h3><p>The start of the video and the first CSV timestamp each count as time zero. For each joystick, the gallery selects the nearest row within 20 milliseconds of the playback time. A dash (—) marks an unavailable reading.</p></li>
+<li><h3>Draw the joystick positions</h3><p>Values from −1 to 1 determine the positions on the diagrams. On the left stick (ID 1), horizontal input controls swing and vertical input controls the arm. On the right stick (ID 0), horizontal input controls the bucket and vertical input controls the boom.</p></li>
+</ol>
+<aside class="note"><h2>Joystick inputs and machine motion</h2><p>The sticks show operator inputs. Actual joint angles and forces from the soil are unavailable. The gallery aligns the starting points of the videos and the CSV log. Verify synchronization before measuring precise time delays.</p></aside>
+<div class="related"><a href="#common">How activity labels are assigned</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/FlywheelAI/excavator-dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/FlywheelAI/excavator-dataset/tree/main/20250828132109" target="_blank" rel="noopener noreferrer">Example recording folder<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#video">Fuxi Video →</a></div>
+</article>
+<article id="video">
+<div class="topline"><span>Excavator recordings · 04</span><a class="open" href="./index.html#video">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">Fuxi Video</h1>
+<p class="lead">Find loading footage by machine or time of day and replay the moments before and after a particular movement.</p>
+<h2>Inside the source files</h2>
+<p>Each card represents one MP4. The filename identifies the machine, recording date and times, day or night, and the publisher’s category.</p>
+<div class="sample"><strong>Example</strong><code>videos/306/306-250531-140636-141150-day-B.mp4</code></div>
+<dl>
+<div><dt>306 · 250531</dt><dd>Machine 306, recorded on May 31, 2025.</dd></div>
+<div><dt>140636 · 141150</dt><dd>Recording started at 14:06:36 and ended at 14:11:50.</dd></div>
+<div><dt>day · B</dt><dd>Daytime footage in the publisher’s category B.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Build the list from filenames</h3><p>The gallery finds MP4 files in each machine’s folder and uses their filenames to filter by date and day or night.</p></li>
+<li><h3>Preview a moment by dragging</h3><p>The MP4 index locates the video data for the selected time. While you drag, a nearby keyframe appears first. When you stop, the preview updates to a frame closer to your selection.</p></li>
+<li><h3>Label reviewed segments</h3><p>The estimates come from frames sampled about every 1.5 seconds from the beginning of selected videos. In the example, the segment from 13.5 to 16.5 seconds carries an estimated “Dumping” label.</p></li>
+</ol>
+<aside class="note"><h2>Why does a clip say both “Loading” and “Dumping”?</h2><p>Loading describes the overall task. It includes shorter actions such as digging, swinging, and dumping. The publisher provides no complete timeline of actions, and visual review covers only selected segments.</p></aside>
+<div class="related"><a href="#common">How activity labels are assigned</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/fuxi-robot/excavator-video" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#adapti">AdaptiGraph →</a></div>
+</article>
+<article id="adapti">
+<div class="topline"><span>Simulation · 05</span><a class="open" href="./index.html#adapti">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">AdaptiGraph</h1>
+<p class="lead">The 3D point cloud for grains comes directly from the XYZ coordinates saved by the simulator. The right panel shows the tool position and the command that moved the particles.</p>
+<h2>Inside the source files</h2>
+<p>The gallery includes 100 trials each for granular material, cloth, and rope. Each card represents one trial. Each HDF5 file in the trial folder holds one action.</p>
+<div class="sample"><strong>Example</strong><code>granular.zip → granular/000000/01.h5 through 05.h5</code></div>
+<dl>
+<div><dt>positions</dt><dd>Particle coordinates at every saved frame. The array dimensions are frames × particles × 3 (X, Y, Z). The Y axis points up.</dd></div>
+<div><dt>eef_states</dt><dd>A 14-component state records the tool’s position, orientation, and other values in each frame. Tools with multiple parts have a state for each part.</dd></div>
+<div><dt>action</dt><dd>Four values define the commanded start and end points on the horizontal plane. The gallery reverses the sign of each point’s second coordinate to obtain Z in the point cloud’s coordinate system.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Arrange each trial’s actions in order</h3><p>The gallery reads the directory at the end of the ZIP file, skips initial state 00, and sorts the actions by number. It counts the saved frames per file and combines them into one timeline for the trial.</p></li>
+<li><h3>Draw the particles and tool at the same frame</h3><p>The gallery decompresses the relevant part of the selected action and draws the particles on the left. It uses the tool pose and the offset from the reference point to calculate the tip’s position. The right panel shows the tip path in cyan and the commanded path as a dashed line. You can also overlay the tool on the point cloud.</p></li>
+<li><h3>Play actions in sequence</h3><p>Trial 000 for grains contains five actions with 37, 34, 39, 31, and 33 frames, totaling 174. Select Action 2 to jump to frame 38. The gallery hides the tool in each action’s final settled frame so it does not draw an artificial path to the next starting point.</p></li>
+</ol>
+<aside class="note"><h2>What does 1× playback mean?</h2><p>The simulation saves frames at irregular intervals. At 1×, the gallery plays eight saved frames per second in order, without interpolation. Playback time cannot tell you the actual speed. The official demo videos are separate, and their correspondence to point cloud trial numbers is unverified.</p></aside>
+<div class="related"><a class="" href="./index.html#adapti/granular/000">Open trial 000 for grains</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/boeyyyy/AdaptiGraph-data" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://robopil.github.io/adaptigraph/" target="_blank" rel="noopener noreferrer">Project website<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/Boey-li/AdaptiGraph/blob/main/src/dynamics/preprocess/preprocess.py" target="_blank" rel="noopener noreferrer">Coordinate preprocessing<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/Boey-li/AdaptiGraph/blob/main/src/sim/sim_env/flex_env.py" target="_blank" rel="noopener noreferrer">Simulator source code<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#acwm">ACWM-Phys →</a></div>
+</article>
+<article id="acwm">
+<div class="topline"><span>Simulation · 06</span><a class="open" href="./index.html#acwm">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">ACWM-Phys</h1>
+<p class="lead">Watch how sand, water, cloth, and other materials respond to manipulation. The sand-pushing and water-pouring videos also offer a 3D view of the tool.</p>
+<h2>Inside the source files</h2>
+<p>Each MP4 shows one trial. A PyTorch file stores the action arrays for multiple trials under the same conditions.</p>
+<div class="sample"><strong>Example</strong><code>particle/push_sand/ind_train/episode_0.mp4 and metadata.pt in the same folder</code></div>
+<dl>
+<div><dt>episode_0.mp4</dt><dd>This example shows trial 0 of the particle simulation’s sand-pushing task (push_sand) in the training set (ind_train). The test sets cover in-distribution (ind_test) and out-of-distribution (ood_test) cases.</dd></div>
+<div><dt>push_sand · actions</dt><dd>64 frames × 7 values. Each row gives the pushing plate’s XYZ position at that instant and four orientation components (qx, qy, qz, qw).</dd></div>
+<div><dt>pour_water · actions</dt><dd>300 frames × 4 values. Each row gives the changes in the cup’s XYZ position and tilt since the previous step.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>List available videos</h3><p>The gallery searches only the selected category of particles, deformable objects, rigid bodies, or robot motion. Trial numbers have gaps, so the list uses the MP4 files actually present in the repository.</p></li>
+<li><h3>Read the matching actions</h3><p>When you select 3D commands, the gallery looks up the video path to find the matching action array in <code>metadata.pt</code>. It reads only the required values. The lookup table and data come from the same release.</p></li>
+<li><h3>Calculate the plate and cup poses</h3><p>For the plate, the gallery uses each row’s position directly and computes the angle around the Y axis from the four orientation values. For the cup, it starts from an assumed upright pose and adds each change in position and tilt.</p></li>
+<li><h3>Match the actions to the video</h3><p>The gallery checks the action sequence duration at 10 frames per second against the video duration. If they agree within 0.04 seconds, it displays the action for the current frame. Cyan shows the path so far, and a dashed line shows the remaining path.</p></li>
+</ol>
+<aside class="note"><h2>What does the 3D view show?</h2><p>Displacements and angles are relative to the first frame. Tool dimensions are illustrative. The gallery does not reconstruct individual sand or water particles from the video. Trials without a verified action sequence show video only.</p></aside>
+<div class="related"><a class="" href="./index.html#acwm">View ACWM-Phys in the gallery</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/t1an/ACWM-Phys" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://huggingface.co/datasets/t1an/ACWM-Phys/tree/4017e5f5900a7a8590d4e944b6a84f55df75a0c1/particle" target="_blank" rel="noopener noreferrer">Release used for the lookup table<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#uiuc">UIUC Scooping →</a></div>
+</article>
+<article id="uiuc">
+<div class="topline"><span>Robot experiments · 07</span><a class="open" href="./index.html#uiuc">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">UIUC Scooping</h1>
+<p class="lead">Both images show the same terrain before scooping. Each trial links these views to the scoop location and settings, forces during the scoop, and the final volume collected.</p>
+<h2>Inside the source files</h2>
+<p>The dataset has 6,700 trials across 67 terrains, with 100 trials per terrain. All three example files refer to trial 1 on terrain 1.</p>
+<div class="sample"><strong>Example</strong><code>terrain_1_sample_1_rgb.png / terrain_1_sample_1_depth.png / terrain_1_sample_1_ft.csv</code></div>
+<dl>
+<div><dt>_rgb.png and _depth.png</dt><dd>An overhead color photo and a depth image taken from the same viewpoint before the scoop. The 1280 × 720, 16-bit depth PNG stores distances from the camera, normalized separately for each image.</dd></div>
+<div><dt>_ft.csv</dt><dd>Six columns of force and torque readings during scooping. Each row contains all six components for one instant.</dd></div>
+<div><dt>.arrow</dt><dd>A table of trial data. The gallery reads eight fields covering the minimum and maximum depth values, starting X and Y coordinates, orientation, scoop depth, stiffness setting, and collected volume.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Match the terrain and trial numbers</h3><p>The gallery pairs the two images and CSV file with matching identifiers. It reads the corresponding trial’s values from the Arrow table, which is split across 27 files.</p></li>
+<li><h3>Mark the starting point on the images</h3><p>The marker uses <code>pixel_x</code> and <code>pixel_y</code> with the origin at the top left. The default depth scale uses the central region’s nonzero values, excluding the lowest and highest 2%. Purple indicates nearer points, yellow farther points, and black a value of zero.</p></li>
+<li><h3>Convert settings and results to familiar units</h3><p>The gallery converts yaw from radians to degrees and scoop depth from meters to millimeters. Stiffness is a setting of 0 or 1. It multiplies <code>scooped_volume</code> by one million to convert cubic meters to cubic centimeters.</p></li>
+<li><h3>Inspect force and torque during the scoop</h3><p>Open the force and torque graphs to load the CSV. The six graphs share the recording order on the horizontal axis. Each column has its own vertical scale.</p></li>
+</ol>
+<aside class="note"><h2>Comparing colors and graphs</h2><p>Depth is relative to each image. The same color can represent different distances in different trials. The sensor axes, units, and sampling period in the CSV are unverified. Use row numbers to follow changes in the signals.</p></aside>
+<div class="related"><a class="" href="./index.html#uiuc">View UIUC Scooping in the gallery</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://huggingface.co/datasets/pthangeda/scooping-dataset" target="_blank" rel="noopener noreferrer">Hugging Face<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#ddbot">DDBot →</a></div>
+</article>
+<article id="ddbot">
+<div class="topline"><span>Real and simulated · 08</span><a class="open" href="./index.html#ddbot">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">DDBot</h1>
+<p class="lead">Start by comparing the real robot and simulation videos. The terrain and photo views show the intended shape. The command trajectories show the movements requested from the robot.</p>
+<h2>Inside the source files</h2>
+<p>The example is the target terrain for soil task 0. DDBot stores videos, terrain, and commands in separate files. Some videos have no matching terrain or trajectory.</p>
+<div class="sample"><strong>Example</strong><code>data/task-targets/soil/pcd_0_cropped_norm_z_aligned_res40.ply</code></div>
+<dl>
+<div><dt>MP4 · 37 videos</dt><dd>25 videos of the physical robot and 12 simulations. Videos of the same material and task can come from different trials or optimization settings.</dd></div>
+<div><dt>PLY and height map NPY</dt><dd>The PLY files contain XYZ coordinates of surface points. Each NPY file stores heights on a 40 × 40 grid. The gallery includes eight target terrains and four terrains measured after an operation for system identification.</dd></div>
+<div><dt>NPY · 17 trajectories</dt><dd>Each row holds a six-component motion command for 0.01 seconds. There are 15 optimized soil trajectories for three tasks with five random seeds each, plus two system identification trajectories shared by soil and sand.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Pair videos recorded under matching conditions</h3><p>The gallery groups videos in the same folder by material, task, and optimization settings. This yields four soil comparisons and three sand comparisons. Select Compare to open a pair, then Play both to start the videos together. Each runs for its own duration.</p></li>
+<li><h3>Separate targets from measurements</h3><p>Soil and sand each have four targets (T0, T1, T2, and MT0). Photos also show the desired shapes. For system identification, the team measured the terrain after an actual operation to estimate and validate material properties.</p></li>
+<li><h3>Draw the surface with points and colors</h3><p>The default PLY view shows 1,600 points. The high-density version (about 10–11 MB) loads only on request. Height maps convert meters to millimeters. Gray marks zero values, blue indicates low areas, and yellow to orange indicates high areas. All comparison previews use the same 20–140 mm scale.</p></li>
+<li><h3>Build a path from the commands</h3><p>Starting at the origin, the gallery adds the first three values in each row as XYZ displacements and converts the result to millimeters. This commanded path omits rotation and motion constraints. The actual tool tip may follow a different path.</p></li>
+</ol>
+<aside class="note"><h2>Do the two videos show the same instant?</h2><p>The conditions match, but the recordings have independent clocks and may come from different trials. The target shows the desired shape. The video and target image alone cannot establish whether the real robot on the left achieved it.</p></aside>
+<div class="related"><a class="" href="./index.html#ddbot/terrain/soil-0/height">Soil target T0</a><a class="" href="./index.html#ddbot/tracks/soil-0-0">Commanded path for soil task 0</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://github.com/IanYangChina/DDBot-IEEE-TRO-2025" target="_blank" rel="noopener noreferrer">Public repository<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://github.com/IanYangChina/DDBot-IEEE-TRO-2025/tree/main/data" target="_blank" rel="noopener noreferrer">Terrain and trajectory files<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#gpwm">ParticleWorlds / GPWM →</a></div>
+</article>
+<article id="gpwm">
+<div class="topline"><span>Official demos · 09</span><a class="open" href="./index.html#gpwm">View in gallery<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<h1 tabindex="-1">ParticleWorlds / GPWM</h1>
+<p class="lead">Explore 12 comparison videos from the research team. See how planning methods differ when pushing a pile of particles, or how dry and damp sand collapse.</p>
+<h2>Inside the source files</h2>
+<p>The gallery features two groups of videos from the project’s media catalog. Each card contains one MP4 edited by the research team.</p>
+<div class="sample"><strong>Example</strong><code>data/rwvideo.json → media/rw_pile_ep025_lno.8be2b0e027.mp4</code></div>
+<dl>
+<div><dt>plan_pile · 8 videos</dt><dd>Trials 025 and 033 each show four methods. Three use GPWM (LNO, Noise CEM, and Action CEM) and one uses PointWorld (Action CEM). Each video compares the prediction with the outcome in simulation.</dd></div>
+<div><dt>materials · 4 videos</dt><dd>Two scenes show a ball dropping onto a sandcastle and a ball of sand falling. Each scene has a dry and a damp version.</dd></div>
+</dl>
+<h2>How the gallery displays the data</h2>
+<ol>
+<li><h3>Label each comparison</h3><p>The gallery matches each file in the catalog to a trial number, method, and material. It groups videos under Prediction vs. simulation and Compare materials.</p></li>
+<li><h3>Play the selected video</h3><p>The gallery fetches the portions of the official MP4 needed for playback. The project team created the predictions and comparison graphics embedded in the videos.</p></li>
+<li><h3>Change one condition at a time</h3><p>For example, compare methods on trial 025 and see whether the shape of the pile after pushing matches the prediction. To compare materials, select the dry and damp sand versions of the same scene.</p></li>
+</ol>
+<aside class="note"><h2>Why is the underlying dataset marked unavailable?</h2><p>The gallery has no verified download source for the underlying ParticleWorlds data. It shows only the official demos. It does not run the model or extract particle positions or action commands from individual frames.</p></aside>
+<div class="related"><a class="" href="./index.html#gpwm">View ParticleWorlds / GPWM in the gallery</a></div>
+<div class="sources"><strong>Sources</strong><a href="https://robertren1122.github.io/gpwm/" target="_blank" rel="noopener noreferrer">Official GPWM demos<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a><a href="https://robertren1122.github.io/gpwm/data/rwvideo.json" target="_blank" rel="noopener noreferrer">Project video catalog<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a></div>
+<div class="footnav"><a href="#overview">← Overview</a><a href="#common">Labels and data usage →</a></div>
+</article>
+<article id="common">
+<div class="topline"><span>Across datasets</span></div>
+<h1 tabindex="-1">Labels and data usage</h1>
+<p class="lead">Some labels describe the purpose of an entire recording. Others identify movements during specific time intervals. To find out when an excavator performed a particular action, check how the label was assigned.</p>
+<h2>Where the activity labels come from</h2>
+<dl>
+<div><dt>Recorded task</dt><dd>The purpose of the entire recording, such as loading. For research datasets, task and material labels come from the publisher’s filenames, folders, and descriptions.</dd></div>
+<div><dt>Official annotations</dt><dd>WIKA provides time intervals for actions such as approaching, digging, carrying, and dumping. The gallery excludes visual estimates that overlap these official intervals.</dd></div>
+<div><dt>Sensor estimate</dt><dd>Fuxi Motion joint angles and FlyWheel joystick inputs help identify periods of idling, swinging, or other activity.</dd></div>
+<div><dt>Visual review</dt><dd>Activity estimates come from frames sampled at intervals in selected recordings. Start and end times are approximate. An unlabeled interval may still contain activity.</dd></div>
+<div><dt>Frame changes</dt><dd>During playback, the gallery compares frames in the main view to estimate stillness or motion. Camera shake counts as movement. These results disappear when you reload the page.</dd></div>
+</dl>
+<h2>How are idling and swinging estimated?</h2>
+<p><strong>Fuxi Motion</strong> uses at least two seconds of minimal joint movement to identify idling. A difference of at least 0.13 radians between the highest and lowest swing angles within one second indicates swinging.</p>
+<p style="margin-top:12px"><strong>FlyWheel</strong> uses one-second intervals with at least 20 paired joystick readings. Idling requires at least two consecutive intervals where 90% or more of samples have all axes below 0.08 in absolute value. Swinging requires at least 40% of samples to exceed 0.30 in absolute horizontal input on the left stick. Daytime runs from 06:00 up to, but excluding, 18:00 in the recorded timestamps.</p>
+<h2>From the gallery to the detail view</h2>
+<ol>
+<li><h3>List the files</h3><p>Depending on the dataset, the gallery requests a file list from the publisher or uses a prepared catalog. Videos and point clouds stay on the publisher’s servers.</p></li>
+<li><h3>Fetch the data needed for display</h3><p>With automatic loading enabled, the gallery loads thumbnails for cards in view. Where possible, it requests only the relevant ranges of large files. Your browser renders the images and graphs. Some images and small files may download in full.</p></li>
+<li><h3>Check data usage</h3><p>Use the Data control at the top of the gallery to adjust limits and automatic thumbnail loading. The defaults are 1 GB per page load and 50 GB over the last 30 days in this browser. The gallery blocks a request before sending it if it would exceed either limit.</p></li>
+</ol>
+<aside class="note"><h2>Data usage is an estimate</h2><p>The gallery reserves the requested amount before a transfer starts, so canceled requests may count. The totals apply to this browser and do not reflect account-wide usage at the hosting service. Reading this guide alone downloads no images, videos, or point clouds.</p></aside>
+<div class="footnav"><a href="#overview">← Overview</a></div>
+</article>
+</main>
+</div>
+</template>
+<script>
+// Shared by the gallery and its standalone guide. No translation service or reload.
+(() => {
+  'use strict';
+  const preference='excavator.library.language';
+  const valid=value=>value==='ja'||value==='en';
+  const query=new URL(location.href).searchParams.get('lang');
+  let selected='ja';
+  try { selected=localStorage.getItem(preference) } catch {}
+  let code=valid(query)?query:valid(selected)?selected:'ja';
+  function href(path){
+    const url=new URL(path,location.href);
+    if(code==='en')url.searchParams.set('lang','en');
+    else if(valid(query))url.searchParams.set('lang','ja');
+    else url.searchParams.delete('lang');
+    return url.href;
+  }
+  function refresh(){
+    document.documentElement.lang=code;
+    for(const b of document.querySelectorAll('.languages button')){
+      b.setAttribute('aria-pressed',String(b.lang===code));
+    }
+  }
+  function choose(next,save){
+    if(!valid(next)||next===code)return;
+    code=next;
+    if(save)try{localStorage.setItem(preference,code)}catch{}
+    // Keep the active trial and hash navigation intact.
+    if(location.protocol.startsWith('http'))history.replaceState(history.state,'',href(location.href));
+    refresh();
+    window.dispatchEvent(new CustomEvent('librarylanguage',{detail:code}));
+  }
+  for(const container of document.querySelectorAll('.languages')){
+    container.setAttribute('role','group');
+    container.setAttribute('aria-label','日本語 / English');
+    for(const [lang,name] of [['ja','日本語'],['en','English']]){
+      const b=document.createElement('button');
+      b.type='button';b.lang=lang;b.textContent=name;
+      b.onclick=()=>choose(lang,true);
+      container.append(b);
+    }
+  }
+  refresh();
+  window.Language={get code(){return code},href};
+  window.addEventListener('storage',e=>{if(e.key===preference)choose(e.newValue,false)});
+})();
+
+</script>
 <script>
 (() => {
-  const pages = [...document.querySelectorAll('main article')];
-  const picker = document.getElementById('section');
-  const links = document.querySelectorAll('.side a');
-  function show() {
-    const page = pages.find(p => p.id === location.hash.slice(1)) || pages[0];
-    for (const p of pages) p.hidden = p !== page;
-    for (const link of links) {
-      if (link.hash === '#' + page.id) link.setAttribute('aria-current','page');
+  const contents={ja:document.querySelector('.layout'),en:document.getElementById('english').content.querySelector('.layout')};
+  const description=document.querySelector('meta[name="description"]');
+  const summaries={ja:description.content,en:"See how the gallery turns source files from nine excavator and robotics datasets into videos, 3D point clouds, poses, and trajectories."};
+  const brand=document.querySelector('.brand').lastChild;
+  const back=document.getElementById('return');
+  let layout=contents.ja;
+  function show(focus=true){
+    const pages=[...layout.querySelectorAll('main article')];
+    const page=pages.find(p=>p.id===location.hash.slice(1)) || pages[0];
+    for(const p of pages)p.hidden=p!==page;
+    for(const link of layout.querySelectorAll('.side a')){
+      if(link.hash==='#'+page.id)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    picker.value = page.id;
-    const gallery = page.querySelector('.open');
-    document.getElementById('return').href = gallery ? gallery.href : './index.html';
-    const heading = page.querySelector('h1');
-    document.title = heading.textContent + ' | 作業データライブラリ';
-    heading.focus({preventScroll:true});
-    window.scrollTo(0,0);
+    layout.querySelector('#section').value=page.id;
+    back.href=page.querySelector('.open')?.href || Language.href('./index.html');
+    const heading=page.querySelector('h1');
+    document.title=heading.textContent+' | '+brand.data;
+    if(focus){
+      heading.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
   }
-  picker.addEventListener('change', () => { location.hash = picker.value; });
-  window.addEventListener('hashchange',show);
-  show();
+  function localize(initial){
+    const code=Language.code;
+    const target=contents[code];
+    if(layout!==target)layout.replaceWith(target);
+    layout=target;
+    description.content=summaries[code];
+    brand.data=code==='en'?'Task Data Library':'作業データライブラリ';
+    back.querySelector('span').firstChild.data=code==='en'?'Gallery':'ギャラリー';
+    back.querySelector('b').textContent=code==='en'?' view':'に戻る';
+    for(const a of layout.querySelectorAll('a[href*="index.html"]')){
+      a.href=Language.href('./index.html'+a.hash);
+    }
+    show(initial);
+  }
+  document.addEventListener('change',e=>{if(e.target.id==='section')location.hash=e.target.value});
+  window.addEventListener('hashchange',()=>show());
+  window.addEventListener('librarylanguage',()=>localize(false));
+  localize(true);
 })();
 </script>
 </body>
