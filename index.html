@@ -296,6 +296,73 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
   .scoopMark{scale:.8;transform-origin:top left}
 }
 
+/* Language controls and room for longer English labels. */
+.header-in .languages{margin-left:0}
+#detail .bar .languages{flex:none}
+.header-in .meter{margin-left:auto}
+html[lang=en] .heading h1{overflow-wrap:anywhere}
+html[lang=en] .caption :is(h2,p){white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+html[lang=en] .help{flex-wrap:wrap}
+html[lang=en] .filters .search{min-width:min(100%,205px)}
+html[lang=en] .agChapters button{flex-wrap:wrap;gap:3px 6px}
+html[lang=en] .agHeading{flex-wrap:wrap;gap:5px}
+html[lang=en] .ddCaption .expand{white-space:nowrap}
+html[lang=en] .transport{flex-wrap:wrap}
+html[lang=en] #ddNav small{white-space:nowrap}
+@media(max-width:980px){
+ .header-in{gap:10px;flex-wrap:wrap}
+ .header-in #source{margin-left:0}
+ #mobileSet{flex:1 1 170px;min-width:0}
+}
+@media(max-width:790px){
+ .header-in{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px}
+ .header-in .brand{grid-column:1/3}
+ .header-in .languages{grid-column:3;grid-row:1;justify-self:end}
+ .header-in .meter{grid-column:2;grid-row:2;max-width:100%}
+ .header-in #source{grid-column:3;grid-row:2;justify-self:end}
+ #mobileSet{display:block;grid-column:1;grid-row:2;width:100%;max-width:none;margin:0}
+ #detail .bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ #detail .bar>div{grid-column:1/3;overflow-wrap:anywhere}
+ #detail #close{grid-row:1;grid-column:3;justify-self:end}
+ #detail .bar .meter{grid-row:2;grid-column:1;margin:0;justify-self:start}
+ #detail .bar .languages{grid-row:2;grid-column:2/4;justify-self:end}
+}
+@media(max-width:540px){
+ .header-in{grid-template-columns:minmax(0,1fr) auto auto}
+ .header-in .brand{grid-column:1/3}
+ .header-in .languages{grid-column:3}
+ .header-in #source{grid-column:2}
+ .header-in .meter{grid-column:3}
+ html[lang=en] .filters .search{min-width:0}
+ html[lang=en] .filters select{font-size:12px}
+ html[lang=en] .agChapters button{font-size:11px}
+ html[lang=en] .agChapters button span{font-size:10px}
+ html[lang=en] .ddTitle{overflow-wrap:anywhere}
+}
+@media(max-width:410px){
+  html[lang=en] #ddNav a{align-items:flex-start;flex-direction:column;gap:3px;padding:7px 10px}
+  html[lang=en] #ddNav a small{margin:0}
+  html[lang=en] .filters .search{flex:1 0 100%;order:5}
+  html[lang=en] .filters #resetFilters{flex:1 0 32%}
+}
+@media(max-width:370px){
+ .header-in .brand{font-size:12px}
+ .header-in .logo{width:19px;height:19px}
+ .header-in .meter,#detail .bar .meter{font-size:10px;padding:5px 4px}
+}
+
+
+</style>
+<style>
+.languages{display:inline-flex;align-items:stretch;flex-shrink:0;padding:3px;border:1px solid #d4dce2;background:#f1f4f6;border-radius:9px;gap:2px}
+.languages button{appearance:none;border:0;background:transparent;cursor:pointer;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;white-space:nowrap;padding:6px 10px;color:#3d5261;border-radius:6px;min-height:29px}
+.languages button:hover{background:#e0e7eb}
+.languages button[aria-pressed=true]{color:white;background:#20313b}
+.languages button:focus-visible{outline:3px solid #2370be;outline-offset:2px}
+@media(max-width:980px){.languages button{padding:5px 8px;font-size:12px}}
+@media(max-width:420px){.languages button{padding:5px 6px}}
+@media print{.languages{display:none}}
+
 </style>
 </head>
 <body>
@@ -318,6 +385,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 <select id="mobileSet" aria-label="データセットの選択"></select>
 <button class="meter" title="通信量の上限を設定"></button>
 <a id="source" target="_blank" rel="noopener noreferrer"><span id="sourceText">Hugging Face</span><svg><use href="#out"/></svg></a>
+<span class="languages"></span>
 </div>
 <nav class="wrap" id="tabs" aria-label="データセット"></nav>
 </header>
@@ -359,7 +427,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 </article>
 </template>
 <dialog id="detail" aria-labelledby="detailTitle">
-<div class="bar"><div><h2 id="detailTitle"></h2><p id="detailMeta"></p></div><button class="meter"></button><button type="button" id="close" aria-label="閉じる"><svg><use href="#icon-close"/></svg></button></div>
+<div class="bar"><div><h2 id="detailTitle"></h2><p id="detailMeta"></p></div><button class="meter"></button><span class="languages"></span><button type="button" id="close" aria-label="閉じる"><svg><use href="#icon-close"/></svg></button></div>
 <div id="views" aria-label="視点・表示の切り替え"></div>
 <div id="viewer"></div>
 <div class="file"><div><strong id="filename"></strong><p id="filesize"></p></div><a id="fileLink" target="_blank" rel="noopener noreferrer">元ファイル<svg><use href="#out"/></svg></a></div>
@@ -375,7 +443,638 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 <p>中断したリクエストも含め、一覧とファイルの要求サイズから概算します。別の端末や外部リンクの通信は含みません。</p>
 <p>このブラウザに保存するのは設定と日別の通信量のみです。集計期間は当日を含む直近30日間（UTC）です。</p>
 <button id="applyLimits">設定を適用</button></div></dialog>
-<noscript>表示するにはJavaScriptを有効にしてください。</noscript>
+<noscript>表示するにはJavaScriptを有効にしてください。 Please enable JavaScript to open the gallery.</noscript>
+<script>
+// Shared by the gallery and its standalone guide. No translation service or reload.
+(() => {
+  'use strict';
+  const preference='excavator.library.language';
+  const valid=value=>value==='ja'||value==='en';
+  const query=new URL(location.href).searchParams.get('lang');
+  let selected='ja';
+  try { selected=localStorage.getItem(preference) } catch {}
+  let code=valid(query)?query:valid(selected)?selected:'ja';
+  function href(path){
+    const url=new URL(path,location.href);
+    if(code==='en')url.searchParams.set('lang','en');
+    else if(valid(query))url.searchParams.set('lang','ja');
+    else url.searchParams.delete('lang');
+    return url.href;
+  }
+  function refresh(){
+    document.documentElement.lang=code;
+    for(const b of document.querySelectorAll('.languages button')){
+      b.setAttribute('aria-pressed',String(b.lang===code));
+    }
+  }
+  function choose(next,save){
+    if(!valid(next)||next===code)return;
+    code=next;
+    if(save)try{localStorage.setItem(preference,code)}catch{}
+    // Keep the active trial and hash navigation intact.
+    if(location.protocol.startsWith('http'))history.replaceState(history.state,'',href(location.href));
+    refresh();
+    window.dispatchEvent(new CustomEvent('librarylanguage',{detail:code}));
+  }
+  for(const container of document.querySelectorAll('.languages')){
+    container.setAttribute('role','group');
+    container.setAttribute('aria-label','日本語 / English');
+    for(const [lang,name] of [['ja','日本語'],['en','English']]){
+      const b=document.createElement('button');
+      b.type='button';b.lang=lang;b.textContent=name;
+      b.onclick=()=>choose(lang,true);
+      container.append(b);
+    }
+  }
+  refresh();
+  window.Language={get code(){return code},href};
+  window.addEventListener('storage',e=>{if(e.key===preference)choose(e.newValue,false)});
+})();
+
+</script>
+<script>
+// Phrase tables are used only at the display boundary. File paths, identifiers,
+// filter values, and the source annotations stay in their original form.
+window.enText={
+  '作業データライブラリ':'Task Data Library','データセットの選択':'Choose a dataset','通信量の上限を設定':'Set data limits',
+  'データセット':'Datasets','元データと表示手順':'Data and display guide','左右にドラッグしてシーク':'Drag left or right to scrub',
+  'クリックで詳細を表示':'Click to view details','DDBotの表示内容':'DDBot views','物理系':'Physics category',
+  '作業を選択':'Choose an activity','判定の根拠':'Label source','環境を選択':'Choose an environment',
+  '日時・ラベル・名前で検索':'Search date, label or name','材料・課題・ファイル名で検索':'Search material, task or file',
+  '絞り込み':'Filter','並び順':'Sort by','新しい順':'Newest first','古い順':'Oldest first','容量の小さい順':'Smallest first',
+  '条件を解除':'Clear filters','収録データ':'Recordings','前のページ':'Previous page','次のページ':'Next page',
+  'プレビューは閲覧中に生成します':'Previews are generated as you browse.','未読込':'Not loaded','詳細を表示':'Show details',
+  '閉じる':'Close','視点・表示の切り替え':'Camera and display options','元ファイル':'Source file',
+  '通信量の設定':'Data usage settings','ページを開いてからの上限':'Limit per page load',
+  'このブラウザの30日間の上限':'30-day limit for this browser','表示範囲のサムネイルを自動で読み込む':'Load visible thumbnails automatically',
+  'どちらかの上限を超える通信は自動で停止します。ページを再読み込みしても直近30日間の合計は引き継ぎます。':'Requests stop before they exceed either limit. The rolling 30-day total carries over when you reload.',
+  '中断したリクエストも含め、一覧とファイルの要求サイズから概算します。別の端末や外部リンクの通信は含みません。':'Estimates include requested file and listing sizes, even for canceled requests. Other devices and external links are excluded.',
+  'このブラウザに保存するのは設定と日別の通信量のみです。集計期間は当日を含む直近30日間（UTC）です。':'This browser stores only your preferences and daily usage. The last 30 days include today (UTC).',
+  '設定を適用':'Apply settings','実機の画像と高さマップ':'Camera images and elevation maps',
+  '全車両':'All machines','実機のセンサー記録':'Excavator sensor logs','全収録日':'All dates',
+  '多視点の作業映像':'Multi-camera recordings','全撮影日':'All dates','積込作業の映像':'Loading operations',
+  '応答が遅れています':'Slow response','車両':'Machine','日中':'Daytime','夜間':'Nighttime','昼帯':'Daytime','夜帯':'Nighttime',
+  '視点':'views','一覧の次のページを確認できません。':'Unable to verify the next page of files.',
+  '対応するファイルが見つかりません。':'No supported files found.',
+  '応答に時間がかかっています。':'The server is taking too long to respond.',
+  '接続を確認してください。':'Check your connection.','プレビューを表示できません。':'Preview unavailable.',
+  '読み込み中…':'Loading…','読み込み中':'Loading…','、3D軌道':', 3D path','、3D点群':', 3D point cloud',
+  '。左右キーで移動、Enterで詳細':'. Use the arrow keys to scrub and Enter to open details.',
+  '3D・高さ':'3D / Height','写真':'Photo','。画像を開く':'. Open image','。試行を開く':'. Open trial',
+  'クリックで動画を開く':'Click to open video','クリックで詳細を開く':'Click to open details',
+  'クリックで画像を表示':'Click to view image','左右にドラッグして画像を表示':'Drag to preview',
+  '条件に一致する収録データがありません。':'No recordings match these filters.','絞り込みを解除':'Clear filters',
+  'すべての映像':'All videos','すべての作業':'All activities','すべての根拠':'All sources','映像の種類':'Video type',
+  '材料を選択':'Choose a material','公開元':'Source','出典　':'Source · ',
+  '「映像判定」は抜き出した画像に基づく推定で、区間の境界は目安です。「画面変化」は主映像の再生中に静止と動きを判定し、再読み込みで消えます。':'Visual labels use sampled frames, so interval times are approximate. Frame changes are detected during playback and cleared on reload.',
+  '1枚が1試行です。開くと3D点群とロボットの操作を並べて、記録された順に連続再生できます。操作番号で途中から再生できます。':'Each card is one trial. Open it to play the 3D point cloud and robot actions side by side. Select an action number to start there.',
+  '配布データ':'Dataset','ライセンス':'License','標準順':'Default order','名前順':'Name','デモ・素材を選択':'Choose a demo or material',
+  'すべての環境':'All environments','一覧を取得しています…':'Loading the catalog…','表示できる資料がありません。':'No items available.',
+  'すべての操作数':'All action counts','すべての材料':'All materials','一覧を読み込めませんでした。':'Could not load the catalog.','再試行':'Retry',
+  '収録タスクは積込。昼夜はファイル名に基づきます。個々の動作区間に公式注釈はありません。':'The recordings show loading. Day and night come from the file names. There are no official labels for individual actions.',
+  '左右レバーの記録から1秒ごとに推定。ほぼ中立の状態が2秒以上続けば待機、左レバーを横に大きく動かすと旋回と判定します。昼帯は記録時刻の6時以上18時未満です。':'Activity is estimated every second from both joysticks. Two seconds near neutral indicates idle. A large sideways movement of the left stick indicates swing. Daytime runs from 06:00 to 18:00.',
+  '積込は収録タスク。WIKAの公式注釈を優先し、注釈のない時間だけを映像から補います。':'The overall task is loading. Visual estimates fill gaps in WIKA’s official annotations.',
+  '掘削・積込は収録タスク。昼夜と作業の一部は冒頭の映像で判定しました。関節の動きが小さい状態が2秒以上続けば待機、旋回軸の変動幅が毎秒0.13 rad以上なら旋回と推定します。':'These recordings show digging and loading. Daylight and some actions were identified from the opening frames. Minimal joint motion for at least two seconds suggests idle. A swing angle range of at least 0.13 rad in one second suggests swing.',
+  '実機':'Real','屋外':'Outdoors','土砂':'Earth','掘削':'Digging','積込':'Loading','接近':'Approach','運搬':'Carrying','排土':'Dumping',
+  '待機':'Idle','操作中':'Operating','旋回':'Swing','バケット静止':'Bucket still','静止':'Still','動きあり':'Motion','未判定':'Unclassified',
+  '公式注釈':'Official','映像判定':'Visual review','センサー推定':'Sensor estimate','画面変化':'Frame changes',
+  '（映像）':' (visual)','（推定）':' (estimated)','（自動）':' (auto)','作業区間へ移動':'Jump to an activity','区間未判定':'Unlabeled interval',
+  '・':' / ','（':' (','）':')','、':', ','。':'. ','　':' '
+};
+window.enPatterns=[
+  [/^(\d+) – (\d+) 件目 \/ 全 (\d+) 件$/g,'$1–$2 of $3'],
+  [/^(\d+(?: \/ \d+)?)\s*件$/g,(_,count)=>count+(count==='1'?' item':' items')],
+  [/^(\d+(?: \/ \d+)?)\s*組$/g,(_,count)=>count+(count==='1'?' pair':' pairs')],
+  [/^実機 (\d+)本$/, 'Real × $1'],
+  [/^(\d+(?: \/ \d+)?)\s*本$/g,(_,count)=>count+(count==='1'?' video':' videos')],
+  [/「(.+?)」の絞り込みを解除/g,'Clear filter “$1”'],[/「(.+?)」で絞り込む/g,'Filter by “$1”'],
+  [/深さ ([\d.]+) mm　採取体積 ([\d.]+) cm³/g,'Depth $1 mm · Volume $2 cm³']
+];
+
+</script>
+<script>
+// The instrument panels report measured values, estimates and commands separately.
+Object.assign(window.enText, {
+  // Fuxi Motion
+  'このHDF5ファイルの画像形式には対応していません。': 'Unsupported image format in this HDF5 file.',
+  '画素値（フレームごとに強調）': 'Pixel value (contrast adjusted per frame)',
+  '画素値（元画像）': 'Pixel value (original image)',
+  '画素値（固定）': 'Pixel value (fixed scale)',
+  'HDF5の画像データの位置を特定できませんでした。': 'Could not locate the images in the HDF5 file.',
+  '中断': 'Canceled',
+  '機種を特定できません。': 'Could not identify the excavator model.',
+  'この記録には action がありません。': 'This recording has no action field.',
+  'action と次の実測角の時刻対応を確認できないため、実測のみ表示します。': 'Could not match action to the next measured angles. Only measurements are shown.',
+  'action を取得できなかったため、実測のみ表示します。': 'Could not load action. Only measurements are shown.',
+  'action は次時刻の関節角です。': 'The action field contains the joint angles at the next time step.',
+  '関節姿勢': 'Joint pose',
+  '視点を戻す': 'Reset view',
+  '建機の関節姿勢。ドラッグまたは矢印キーで視点を回転': 'Excavator pose. Drag or use the arrow keys to rotate the view.',
+  '関節 [rad]': 'Joint [rad]',
+  '実測': 'Measured',
+  '次時刻': 'Next',
+  '関節角を確認中…': 'Checking joint angles…',
+  'ドラッグで視点を回転 · 推定姿勢の前提': 'Drag to rotate · Pose assumptions',
+  '実測は qpos、破線は照合済みの action です。時刻は映像と同じく 10 fps 換算です。ブームとアームは Fuxi の機種別寸法と角度補正（+1.0、+1.5 rad）を使用。バケットの角度はアームの延長を 0 とし、旋回は上から見て反時計回りを正と仮定しています。車体とバケット形状は模式図です。': 'Solid lines show measured joint angles (qpos). Dashed lines show action after alignment with the measurements. Timing assumes 10 fps, as in the video. The model uses Fuxi’s boom and arm lengths for each machine, with angle offsets of +1.0 and +1.5 rad respectively. Bucket angle is zero in line with the arm. Positive swing is counterclockwise from above. The body and bucket shapes are schematic.',
+  'ブーム': 'Boom',
+  'アーム': 'Arm',
+  'バケット': 'Bucket',
+  '旋回': 'Swing',
+  'このフレームの関節角が不正です。': 'Invalid joint angles for this frame.',
+  'このフレームには次時刻のデータがありません。': 'No data for the next time step.',
+  '映像と同期できる関節角を取得できません。': 'Could not load joint angles aligned with this frame.',
+
+  // WIKA
+  'MCAP の索引または映像形式を確認できません。': 'Could not read the MCAP index or video format.',
+  '圧縮された MCAP には対応していません。': 'Compressed MCAP files are unsupported.',
+  'H.264 のデコードに失敗しました。別のブラウザでお試しください。': 'H.264 decoding failed. Try another browser.',
+  'WebCodecs 対応のブラウザと HTTPS が必要です。': 'Use HTTPS and a browser that supports WebCodecs.',
+  'この記録には指定したカメラがありません。': 'The selected camera is missing from this recording.',
+  '付近のキーフレームが見つかりません。少し位置をずらしてください。': 'No keyframe nearby. Try a slightly different time.',
+  'IMU の姿勢。ドラッグまたは矢印キーで視点を回転': 'IMU orientation. Drag or use the arrow keys to rotate the view.',
+  '3D 姿勢（推定）': 'Estimated 3D pose',
+  'IMU 1・2': 'IMUs 1 & 2',
+  'WIKAの実測角度から仮定した3D姿勢。ドラッグか矢印キーで視点を回転': '3D pose estimated from WIKA angle readings. Drag or use the arrow keys to rotate the view.',
+  '角度を読み込み中…': 'Loading angles…',
+  'ドラッグで回転 · 推定条件と角度補正': 'Drag to rotate · Assumptions and angle offsets',
+  '各部材の CAN 値を度と仮定し、水平からの傾きを「補正角 − 記録値」で計算します。リンク長の比は 1 : 0.50 : 0.22 と仮定。取付角・寸法・軸は未校正のため、実機の絶対位置は求められません。': 'Each CAN reading is assumed to be in degrees. Inclination from horizontal equals the angle offset minus the reading. Relative link lengths are set to 1, 0.50 and 0.22. The mounting angles, dimensions and axes are uncalibrated, so absolute positions are unknown.',
+  'IMU 1 の方位変化を旋回と仮定（ファイル先頭が 0°）': 'Estimate swing from IMU 1 heading changes (0° at the start)',
+  'センサー座標軸を表示。ドラッグで視点を回転。': 'Sensor axes. Drag to rotate the view.',
+  '姿勢の記録なし': 'No orientation data',
+  'センサーの機体への取り付け方向は未確認です。': 'The mounting orientation of each sensor on the machine is unverified.',
+  '関節角が不足しているため、姿勢を計算できません。': 'Too few joint angles to estimate the pose.',
+  '旋回を固定': 'Swing fixed',
+  'IMU 基準なし · 旋回を固定': 'No IMU reference · Swing fixed',
+  '推定旋回': 'Estimated swing',
+  '（先頭比）': ' from start',
+  'CAN 記録値': 'CAN readings',
+  'この時刻の姿勢データを読み込めませんでした。': 'Could not load pose data at this time.',
+
+  // FlyWheel
+  '操作ログの形式が異なります': 'Unexpected joystick log format',
+  'この区間に操作の記録がありません': 'No joystick data in this interval',
+  '操作ログを読み込み中': 'Loading joystick data…',
+  'レバー操作量': 'Joystick input',
+  'D05 · 正規化値（−1〜+1） · ログの先頭を映像の0秒に対応': 'D05 · Normalized from −1 to +1 · Log start aligned to video time 0 s',
+  '左レバー': 'Left joystick',
+  '右レバー': 'Right joystick',
+  '片側欠測': 'One joystick missing',
+  'この時刻の記録なし': 'No data at this time',
+  '操作ログを読み込めません': 'Could not load the joystick log',
+  '操作ログなし': 'No joystick log',
+
+  // Height maps, player controls and synchronization
+  'カラー': 'Color',
+  '強調': 'Contrast',
+  '元画像': 'Original',
+  '高さマップの配色': 'Height map colors',
+  '全フレームで同じ画素値に同じ色を使用': 'Use the same color scale for every frame',
+  'フレーム内の2〜98パーセンタイルで色を調整': 'Scale colors to the 2nd–98th percentiles in each frame',
+  '保存された3チャンネルの画像': 'Original three-channel image',
+  '画素値': 'Pixel value',
+  ')　値 ': ') · Value ',
+  'マップ上で値を確認': 'Point to a pixel to see its value',
+  'カメラ': 'Camera',
+  'RGB 画像': 'RGB image',
+  '高さマップ': 'Height map',
+  '映像': 'Video',
+  '▶  再生': '▶  Play',
+  'Ⅱ  停止': 'Ⅱ  Pause',
+  '−1秒': '−1 s',
+  '+1秒': '+1 s',
+  '全視点の表示時刻': 'Playback time for all views',
+  '並べて表示': 'Side by side',
+  '全視点': 'All views',
+  '3D 操作指令': '3D commands',
+  'レバー操作': 'Joysticks',
+  '3D 姿勢': '3D pose',
+  '3D 姿勢・IMU': '3D pose & IMU',
+  '約1秒間隔のキーフレームを表示。各画像の右下は実際の取得時刻です。': 'Keyframes are about one second apart. Each view shows its actual frame time at the bottom right.',
+  '収録は10 fps。再生時は0.5秒ごとに更新。': 'Recorded at 10 fps. Playback updates every 0.5 s.',
+  'LiDARの高さマップは200×200の8ビット画像です。高さへの換算式は未確認です。強調はフレームごとに上下2%の画素を両端の色にまとめます。': ' The LiDAR height map is a 200 × 200, 8-bit image. The conversion to physical height is unknown. Contrast mode clips the lowest and highest 2% of pixel values in each frame to the endpoint colors.',
+  '各カメラの先頭を0秒に合わせます。画像右下は実際の時刻です。再生は映像のみです。': 'All cameras start at 0 s. The actual frame time appears at the bottom right. Playback has no audio.',
+  '3D表示は操作指令から求めた道具の相対運動です。砂や水の粒子座標は含みません。': 'The 3D view shows relative tool motion calculated from commands. It omits sand and water particle coordinates.',
+  '映像を部分取得します。音声はありません。': 'Video loads in segments without audio.',
+  '読み込み中…': 'Loading…',
+  '拡大': 'Enlarge',
+  '映像を取得できません。通信量の設定や端末の動画対応状況を確認してください。': 'Could not load the video. Check your data limits and device support for this format.',
+  'この時刻の映像なし': 'No video at this time',
+  'この時刻の画像を取得できません。時刻をずらしてください。': 'Could not load the frame. Try another time.',
+  'この動画のキーフレームを取得できません。': 'Could not load keyframes for this video.',
+  'このブラウザは動画の形式に対応していません。': 'Your browser does not support this video format.',
+  '映像の復号がタイムアウトしました。': 'Video decoding timed out.',
+
+  // Data budget and network
+  '通信量': 'Data',
+  '直近30日': 'Last 30 days',
+  '保存が無効のため、このページ内のみ集計します。': 'Browser storage is disabled. Only usage on this page is counted.',
+  '今回': 'This session',
+  '通信制限中です。しばらくお待ちください。': 'Requests are temporarily limited. Please wait.',
+  '直近30日間の通信量の上限を超えるため、取得を停止しました。': 'Download stopped. This request would exceed the 30-day data limit.',
+  '今回のページ利用の通信量の上限を超えるため、取得を停止しました。': 'Download stopped. This request would exceed the session data limit.',
+  'Hugging Face のアクセス制限です。少し待ってから再試行してください。': 'Hugging Face is limiting requests. Please try again later.',
+  '部分取得に対応していないため中止しました。': 'Download stopped because the server does not support partial requests.',
+  '応答サイズが上限を超えました。': 'The response exceeded the size limit.',
+  '一部のデータを受信できませんでした。': 'Some data did not arrive.',
+  '取得範囲を確認できません。': 'Invalid byte range.',
+  'タイムアウト': 'Request timed out'
+});
+
+window.enPatterns.push(
+  [/先頭の 1 行を除いて実測と照合しました。/g, ' Measurements match after skipping the first row.'],
+  [/先頭の (\d+) 行を除いて実測と照合しました。/g, ' Measurements match after skipping the first $1 rows.'],
+  [/^(.*)を拡大$/, 'Enlarge $1'],
+  [/(\d) 秒(?=　|$)/g, '$1 s'],
+  [/読み込みに失敗しました（HTTP (\d+)）/g, 'Could not load data (HTTP $1)']
+);
+
+</script>
+<script>
+// Display strings only. Source paths, category keys and trial IDs stay unchanged.
+Object.assign(window.enText, {
+  // Common research views
+  '全方式':'All methods',
+  '全区分':'All splits',
+  '全地形':'All terrains',
+  '全課題':'All tasks',
+  '全比較':'All comparisons',
+  'その他':'Other',
+  '公開':'Public',
+  'シミュレーション':'Simulation',
+  '公式デモ':'Official demos',
+  '動画':'Video',
+  '地形':'Terrain',
+  '試行':'Trial',
+  '操作':'Action',
+  '収集':'Gather',
+  '伸ばす':'Stretch',
+  '移動':'Move',
+  '押す':'Push',
+  '落下':'Drop',
+  '物性比較':'Compare properties',
+  '目標地形':'Target terrain',
+  '物性同定':'System identification',
+  '課題':'Task',
+  '初期値':'Seed',
+  'デモあり':'With demonstration',
+  '実験映像':'Experiment video',
+  '計算結果':'Simulation result',
+  '土と砂の掘削実験':'Soil and sand excavation',
+  '実験結果・シミュレーション・コードを公開':'Experiments, simulations and code available',
+  '公式リポジトリにある掘削実験と計算結果の映像、土と砂の目標地形の写真です。配布元には点群データと軌道ファイルも含まれます。':'The official repository contains experiment and simulation videos, photos of target terrain in soil and sand, point clouds and trajectories.',
+  '画像のサイズが大きすぎます。':'This image is too large to display.',
+  '画像をクリックすると拡大します。':'Click the image to zoom in.',
+  '通信状態をご確認ください。':'Check your connection.',
+  'ドラッグで回転':'Drag to rotate',
+
+  // AdaptiGraph
+  '物性に応じたロボット操作':'Adaptive robot manipulation',
+  'UIUC・Columbia University':'UIUC and Columbia University',
+  '公式デモ・シミュレーションデータの一部を公開':'Official demos and selected simulation data',
+  '「公式デモ」から粒状物・布・ロープの3D点群に切り替えると、素材ごとに100試行を選べます。各試行では点群と道具の動きを並べて連続再生できます。':'Choose the 3D point clouds for grains, cloth or rope to explore 100 trials per material. Play an entire trial with the point cloud and tool motion side by side.',
+  '粒状物の3D点群':'Grains · 3D point clouds',
+  '布の3D点群':'Cloth · 3D point clouds',
+  'ロープの3D点群':'Rope · 3D point clouds',
+  '粒状物':'Grains',
+  '布':'Cloth',
+  'ロープ':'Rope',
+  '箱':'Box',
+  '布の操作':'Manipulate cloth',
+  'ロープの操作':'Manipulate rope',
+  '適応あり':'With adaptation',
+  '適応なし':'Without adaptation',
+  '粒状物を集める':'Gather grains',
+  '小さな粒':'Small grains',
+  '大きな粒':'Large grains',
+  '粒径小':'Small grains',
+  '粒径大':'Large grains',
+  'ロープを伸ばす':'Stretch a rope',
+  '低剛性':'Low stiffness',
+  '高剛性':'High stiffness',
+  '布を移動する':'Move cloth',
+  '箱を押す':'Push a box',
+  '点群':'Point cloud',
+  '操作系列':'Action sequence',
+  '3D点群・操作軌跡':'3D point cloud and tool path',
+  '3D点群':'3D point cloud',
+  '真上から':'Top view',
+  '点群に道具を重ねる':'Overlay tool on point cloud',
+  '左右どちらの画面でもドラッグで視点を回転':'Drag in either view to rotate',
+  '3D点群。ドラッグまたは矢印キーで回転':'3D point cloud. Drag or use the arrow keys to rotate.',
+  'ロボット先端の動き。ドラッグまたは矢印キーで回転':'Tool tip motion. Drag or use the arrow keys to rotate.',
+  '操作の先頭へ移動':'Jump to the start of an action',
+  '連続再生':'Play all',
+  '最初から':'Replay',
+  '一時停止':'Pause',
+  '前のフレーム':'Previous frame',
+  '次のフレーム':'Next frame',
+  '試行全体のフレーム':'Frame within this trial',
+  '再生速度':'Playback speed',
+  '等速':'1×',
+  '倍速':'×',
+  '指令の始点':'Command start',
+  '指令の終点':'Command end',
+  '先端の軌跡':'Tip path',
+  '指令方向':'Command direction',
+  '道具は記録された位置と姿勢から模式的に表示しています。座標はシミュレータ単位です。記録間隔は一定ではなく、等速では毎秒8コマを表示します。':'The tool diagram uses the recorded position and orientation. Coordinates are in simulation units. Recording intervals vary. At 1×, the player shows eight saved frames per second.',
+  '押し板の操作':'Plate motion',
+  '左右の指の操作':'Gripper motion',
+  '押し棒の操作':'Rod motion',
+  '指先の中点':'Fingertip midpoint',
+  '先端':'Tool tip',
+  '静置後の地形・先端は非表示':'Settled state · tool hidden',
+  '静置後':'Settled',
+  '操作指令':'Command',
+  '操作の順序と点群を読み込み中…':'Loading actions and point clouds…',
+  '配布ファイルの構造を確認できません。':'Unexpected archive format.',
+  'この操作の座標データが大きすぎます。':'The coordinate data for this action is too large.',
+  '収録フレーム数を確認できません。':'Could not verify the recorded frame count.',
+  '先端の数が素材の設定と一致しません。':'The number of tool tips does not match the material settings.',
+  '先端姿勢の記録を確認できません。':'Could not verify the tool tip orientation.',
+  '表示できる粒子がありません。':'No particles to display.',
+  '粒子数とフレーム数が一致しません。':'The particle data does not match the frame count.',
+
+  // ACWM-Phys
+  'Xue ほか':'Xue et al.',
+  '物体操作のシミュレーション':'Simulated object manipulation',
+  '砂・水・布・剛体などを操作したシミュレーション映像です。砂押しと注水では、動画に合わせて押し板やカップの相対的な操作指令を3Dで表示できます。':'Watch simulations with sand, water, cloth and rigid objects. For sand pushing and water pouring, select 3D commands to see the plate or cup move in sync with the video.',
+  '粒子（砂・水）':'Particles (sand, water)',
+  '変形体（布・ロープ）':'Deformable objects (cloth, rope)',
+  '剛体（ブロック）':'Rigid bodies (blocks)',
+  'ロボットの運動':'Robot motion',
+  '砂押し':'Push sand',
+  '水を注ぐ':'Pour water',
+  '液体':'Liquid',
+  '水':'Water',
+  '布の移動':'Move cloth',
+  '布の移動（少ない操作）':'Move cloth (fewer actions)',
+  'ロープ押し':'Push a rope',
+  'ブロック押し':'Push a block',
+  '立方体押し 2':'Push a cube 2',
+  '立方体の積み重ね':'Stack cubes',
+  '剛体':'Rigid body',
+  '目標位置への移動':'Reach target',
+  'ロボット':'Robot',
+  'アーム運動':'Arm motion',
+  'アーム運動（64）':'Arm motion (64)',
+  '学習用':'Training',
+  '分布内テスト':'In-distribution test',
+  '分布外テスト':'Out-of-distribution test',
+  '分布外テスト（大）':'Out-of-distribution test (large)',
+  '分布外テスト（小）':'Out-of-distribution test (small)',
+  '対象の物理系を選択してください。':'Choose a simulation category.',
+  'ACWM-Physの次のページを確認できません。':'Could not verify the next page of ACWM-Phys results.',
+  'この物理系に表示できる動画がありません。':'No videos are available for this category.',
+  '操作指令と映像の対応を確認できません。':'Could not match the commands to this video.',
+  '押し板の相対運動':'Relative plate motion',
+  'カップの相対運動':'Relative cup motion',
+  '押し板の3D操作指令。ドラッグまたは矢印キーで回転':'3D plate commands. Drag or use the arrow keys to rotate.',
+  'カップの3D操作指令。ドラッグまたは矢印キーで回転':'3D cup commands. Drag or use the arrow keys to rotate.',
+  '指令を読み込み中…':'Loading commands…',
+  '指令を表示できません':'Commands unavailable',
+  '先頭からの変位（シミュレータ単位）と向きの変化。水色は通過した経路、破線は残りの経路です。板の大きさは模式的です。':'Displacement in simulation units and rotation are relative to the first frame. Cyan marks the path so far. Dashes show the remaining path. Plate size is illustrative.',
+  '初期姿勢を直立と仮定し、上下移動（シミュレータ単位）と傾きの指令を積算。カップの大きさは模式的です。水の粒子は含みません。':'The cup starts upright. Vertical movement in simulation units and tilt accumulate with each command. Cup size is illustrative. The 3D view omits water particles.',
+  '傾き':'Tilt',
+
+  // UIUC Scooping
+  'すくい取り前の地形と採取結果':'Terrain and scooping results',
+  '6,700試行を公開':'6,700 public trials',
+  '1枚が1回のすくい取りです。地形番号は材料と配置の組み合わせ、試行番号はその地形での実験を表します。カードを開くと、操作前のRGB・深度画像と、操作条件、力・トルク、すくい取った体積を確認できます。':'Each card shows one scoop. The terrain ID identifies the materials and their arrangement. The trial ID identifies one run on that terrain. Open a card to see the initial RGB and depth images, settings, force and torque traces, and volume collected.',
+  '単一':'Single material',
+  '区画分け':'Partitioned',
+  '混合':'Mixed',
+  '積層':'Layered',
+  '砂':'Sand',
+  '土':'Soil',
+  '小石':'Pebbles',
+  '粘板岩':'Slate',
+  '砂利':'Gravel',
+  '紙玉':'Paper balls',
+  'トウモロコシ':'Corn',
+  '裁断段ボール':'Shredded cardboard',
+  'マルチ材':'Mulch',
+  '岩石':'Rock',
+  '粒状緩衝材':'Packing peanuts',
+  '段ボール板':'Cardboard sheet',
+  '敷材':'Bedding',
+  'すくい取り':'Scooping',
+  'RGB・深度':'RGB and depth',
+  '深度 16bit':'16-bit depth',
+  '操作条件・採取体積':'Settings and volume collected',
+  '地形・試行の対応を確認できません。':'Could not match this trial to its terrain.',
+  '操作条件・採取量の形式を確認できません。':'Unexpected format for scoop settings and volume.',
+  '力・トルクの記録形式を確認できません。':'Unexpected force and torque data format.',
+  '16ビット深度画像の形式を確認できません。':'Unexpected 16-bit depth image format.',
+  '力とトルクのCSV行番号':'Force and torque CSV row',
+  '横軸は記録順、縦軸は列ごとに調整しています。軸の対応・単位・収録周期を確認できないため、CSVの6列を生の値で表示しています。':'The horizontal axis follows row order. Each column has its own vertical scale. The six plots show raw CSV values because the axes, units and sampling rate are unverified.',
+  '操作中の力・トルクをグラフで見る':'Show force and torque during the scoop',
+  '記録を読み込み中…':'Loading readings…',
+  '閉じて開くと再試行します。':'Close and reopen to retry.',
+  '操作前の画像と採取結果':'Initial images and scooping results',
+  ' ・ ':' · ',
+  '　／　':' / ',
+  '地形を強調':'Enhance contrast',
+  '近い':'Near',
+  '遠い':'Far',
+  '深度はカメラからの距離を画像ごとに正規化した値です。黒は値が0の画素です。':'Depth shows distance from the camera, normalized per image. Black pixels have a value of zero.',
+  '操作前の深度を拡大・縮小':'Zoom in or out on the initial depth image',
+  '操作前のRGBを拡大・縮小':'Zoom in or out on the initial RGB image',
+  '操作前の深度':'Initial depth',
+  '操作前のRGB':'Initial RGB',
+  '深度は画像内の相対値です。濃紺は小さい値、黄色は大きい値です。':'Depth is relative within each image. Dark blue indicates low values and yellow indicates high values.',
+  '深度は元の16ビットPNGの相対値を表示用に色付けしています。濃紺は低い値、黄は高い値です。':'Colors show relative depth values from the 16-bit PNG. Dark blue indicates low values and yellow indicates high values.',
+  '深度は画像ごとに正規化したカメラからの距離です。黒は値が0の画素です。':'Depth shows distance from the camera, normalized per image. Black pixels have a value of zero.',
+  '中央部の2〜98パーセンタイルに色を割り当てています。':' Colors span the 2nd to 98th percentiles of the central region.',
+  '深度':'Depth',
+  '力・トルク CSV':'Force and torque CSV',
+  '力・トルクのCSV':'Force and torque CSV',
+  '操作条件と結果を読み込み中…':'Loading settings and results…',
+  '開始位置 (x, y)':'Start (x, y)',
+  'ヨー角':'Yaw',
+  'すくい取り深さ':'Scoop depth',
+  '剛性の設定値':'Stiffness setting',
+  'すくい取った体積':'Volume collected',
+  '丸印は左上を原点とした開始位置の目安です。剛性は配布元の符号（0 または 1）で表示しています。':'The circle marks the approximate start position, measured from the top left. Stiffness uses the original code (0 or 1).',
+  '操作条件と結果':'Settings and results',
+
+  // ParticleWorlds / GPWM
+  'Ren ほか':'Ren et al.',
+  '粒状物の操作と材質の比較':'Granular manipulation and material comparisons',
+  '元データ未公開 · 公式デモのみ':'Source data unavailable · Official demos only',
+  'ParticleWorldsは配布先を確認できないため未公開としています。GPWMの公式デモから、予測とシミュレーション実行を比較する映像8本と、砂の材質を変えた映像4本を掲載しています。':'We could not verify a public download for ParticleWorlds. These official GPWM demos include eight clips comparing predictions with simulated outcomes and four showing how sand properties affect motion.',
+  '砂の城に球を落とす':'Drop a ball onto a sandcastle',
+  '砂の球を落とす':'Drop a ball of sand',
+  '乾いた砂':'Dry sand',
+  '湿った砂':'Damp sand',
+  '粒状物の山を押す':'Push a pile of grains',
+  '（GPWM）':' (GPWM)',
+  '（PointWorld）':' (PointWorld)',
+  '予測と実行':'Prediction vs. simulation',
+  '押し操作':'Pushing',
+  '材質比較':'Compare materials',
+  '湿砂':'Damp sand',
+  '乾砂':'Dry sand'
+});
+
+window.enPatterns.push(
+  [/操作 (\d+) を読み込み中…/g, 'Loading action $1…'],
+  [/操作 (\d+) の (\d+) コマ目/g, 'Action $1, frame $2'],
+  [/操作 (\d+)　(\d+) \/ (\d+) コマ　静置後/g, 'Action $1 · $2 / $3 · Settled'],
+  [/操作 (\d+)　(\d+) \/ (\d+) コマ/g, 'Action $1 · $2 / $3'],
+  [/(\d+)操作を連続再生 · 3D点群・操作軌跡/g, '$1 actions · Point cloud + tool path'],
+  [/(\d+)操作を連続再生/g, '$1 actions in sequence'],
+  [/(\d+)操作/g, '$1 actions'],
+  [/(\d[\d,]*) 点/g, '$1 points'],
+  [/(\d+) ?コマ$/g, '$1 frames'],
+  [/(\d+) \/ (\d+) フレーム/g, 'Frame $1 / $2'],
+  [/(\d+) \/ (\d+) 行/g, 'Row $1 / $2'],
+  [/列 (\d+)/g, 'Col. $1'],
+  [/^旋回 ([+−-]?[\d.]+°)$/, 'Yaw $1']
+);
+
+</script>
+<script>
+Object.assign(window.enText,{
+  '▶ 再生':'▶ Play',
+  '土と砂の掘削実験':'Soil and sand excavation','シミュレーション':'Simulation','土':'Soil','砂':'Sand',
+  '物性同定 · 実験番号は不明':'System identification · Trial unknown',
+  '物性同定':'System identification','強化学習（SAC）':'Reinforcement learning (SAC)',
+  '高さマップで評価':'Height map loss','点群で評価':'Point cloud loss',
+  '目標地形から初期化':'Target initialization','ランダムに初期化':'Random initialization',
+  '軌道最適化':'Trajectory optimization','シード 初期値':'Seed initial value','シード':'Seed','映像比較':'Video comparison',
+  '映像あり':'Video available','映像を比較':'Compare','全映像':'Videos','地形・写真':'Terrain & photos','指令軌道':'Paths',
+  '「比較する」で実機とシミュレーションを同時再生できます。「目標」の図を押すと、地形の高さを確認できます。':'Choose Compare to play the real and simulated videos together. Select the target thumbnail to inspect terrain height.',
+  '実機とシミュレーションの全映像です。比較できる映像には「比較あり」と表示しています。':'Browse all real and simulated videos. Look for the Paired label to compare recordings.',
+  '掘削で作りたい目標地形と、物性同定で測った操作後の地形です。色は高さを表します。開くと高さマップや写真に切り替えられます。':'Browse target terrain and surfaces measured after system identification trials. Color indicates height. Open a card for a height map or photo.',
+  'ロボットへの移動指令を3Dで再生します。シードは軌道の最適化に使った乱数の番号です。物性同定の2本は土と砂で共通です。':'Play commanded robot paths in 3D. Each seed identifies a random initialization for optimization. The two system identification paths are shared by soil and sand.',
+  '比較する':'Compare','青は低く、黄・橙は高い地形。共通の色範囲は20〜140 mmです。':'Blue is low and yellow to orange is high. All maps use a 20–140 mm scale.',
+  '比較あり':'Paired','軌道あり':'Path available','実測':'Measured','目標':'Target','前へ':'Previous','次へ':'Next',
+  '▶ 2本を同時再生':'▶ Play both','Ⅱ 2本を一時停止':'Ⅱ Pause both','各映像の再生ボタンを使ってください':'Use the individual play buttons',
+  '先頭に戻す':'Rewind','元データ':'Source','映像を読み込み中…':'Loading video…','映像を再生できません。':'Could not play this video.',
+  '映像を読み込む':'Load video','実機映像の切り替え':'Select a real recording','映像':'Video',
+  'ロボットの指令軌道':'Commanded robot path','操作後の実測地形':'Measured terrain after the trial','目標地形':'Target terrain',
+  '同じ材料・課題・最適化条件の映像です。同一試行かは不明で、撮影時刻も同期していません。':'These videos share the material, task and optimization settings. They may come from different trials and their clocks are independent.',
+  '実機映像だけを見る':'Real footage only','シミュレーションだけを見る':'Simulation only',
+  '同じ条件で比較する':'Compare under the same conditions',
+  '物性同定用の参考映像です。推定用と検証用のどちらの実験かは不明です。':'Reference video for system identification. The source does not specify whether this trial was used for estimation or validation.',
+  '同じ条件で比較できる相手の映像は一覧にありません。':'No matching video is available under these conditions.',
+  '同じシードの指令軌道を見る':'View the path for this seed',
+  '物性を推定するための実験で、操作後に測った地形です。':'Terrain measured after a trial used to estimate material properties.',
+  '推定値を検証するための実験で、操作後に測った地形です。':'Terrain measured after a trial used to validate estimated material properties.',
+  'この操作の指令軌道を見る':'View the commanded path for this action',
+  'この形を目指して掘削します。下のリンクから同じ目標での実機映像とシミュレーションを見比べられます。':'This is the target shape for excavation. Compare real and simulated videos with the same target below.',
+  '複合課題 MT0 の目標です。この一覧には地形データと写真のみを収録しています。':'Target for the multi-skill task MT0. Only terrain data and a photo are available.',
+  '実機とシミュレーションを比較':'Compare real and simulated videos',
+  '同じ課題・シードの指令軌道と計算映像です。時間は同期していません。':'The commanded path and simulation share a task and seed. Their clocks are independent.',
+  '土と砂に同じ移動指令を使います。各材料の操作後の地形は下のリンクで確認できます。':'Soil and sand share the same commands. See the measured surface for each material below.',
+  'シードは最適化の乱数を決める番号です。このシードに対応する計算映像は一覧にありません。':'The seed sets the random initialization for optimization. No simulation video is available for this seed.',
+  '複合課題':'Multi-skill task','課題':'Task','推定用の実測地形':'Measured terrain for estimation','検証用の実測地形':'Measured terrain for validation',
+  '3D点群・高さマップ・写真':'3D points, height map and photo','3D点群・高さマップ':'3D points and height map',
+  '土・砂 共通':'Soil & sand','検証用':'Validation','物性推定用':'Parameter estimation',
+  '最適化後の指令':'Optimized commands','DDBot のファイル形式またはデータ数が想定と異なります。':'Unexpected DDBot file format or sample count.',
+  '高さ (mm)':'Height (mm)','始点':'Start','現在':'Now','終点':'End','指令の時刻':'Command time',
+  '高密度点群':'Dense point cloud','高密度':'Dense','高さマップ':'Height map','目標写真':'Target photo',
+  '共通の色範囲 20–140 mm':'Shared scale 20–140 mm','色範囲を固定':'Lock scale','全地形を共通の色範囲（20〜140 mm）で表示':'Use a 20–140 mm color scale for all terrain',
+  '真上から':'Top view','横から':'Side view','Ⅱ 停止':'Ⅱ Pause',
+  '40×40 セルの最大高さです。位置を選ぶと数値が表示されます。灰色は値が 0 のセルです。':'Select a cell in the 40 × 40 grid to see its maximum height. Gray cells have a value of zero.',
+  'セル [':'Cell [','　高さ ':' · Height ','（X・Y の番号は 0 から 39）':'(X and Y range from 0 to 39)',
+  'ドラッグまたは矢印キーで回転':'Drag or use the arrow keys to rotate',
+  '同じ課題・材質の目標地形を撮影した写真です。':'Photo of the target surface for this task and material.',
+  '0.01秒ごとの並進指令を始点から積算しています。回転と作業範囲の制約を含めていないため、実際の到達位置とは異なる場合があります。ドラッグで回転できます。':'Translation commands are summed every 0.01 s. Rotation and workspace constraints are omitted, so the actual position may differ. Drag to rotate.',
+  '物性同定用の実測地形':'Measured terrain for identification','実測した目標地形':'Measured target terrain',
+  '（位置合わせ済み）':' (aligned)','（縮約版）':' (downsampled)','。色は高さを示します。ドラッグで回転できます。':'. Color shows height. Drag to rotate.',
+  '並進指令を積算した相対位置です。回転や実際の到達位置は含みません。':'Relative position from accumulated translation commands. Rotation and measured positions are excluded.',
+  '色は高さ（mm）を示します。ドラッグで回転。':'Color shows height in mm. Drag to rotate.'
+});
+window.enPatterns.push(
+  [/^(.*)を比較する$/, 'Compare $1'],
+  [/^([^。]+)を開く$/, 'Open $1'],
+  [/(\d) 秒(?= ·)/g,'$1 s'],
+  [/^目標地形 (T\d+) を見る$/, 'View target $1'],
+  [/^(土|砂)の実測地形を見る$/, 'Measured terrain · $1'],
+  [/^(土|砂)の目標地形を見る$/, 'Target terrain · $1'],
+  [/(\d[\d,]*)点/g, '$1 points']
+);
+
+</script>
+<script>
+// Localize rendered text only. Keep the underlying dataset, filter values,
+// numeric readouts and player state independent of language.
+(() => {
+  'use strict';
+  const dictionary=window.enText;
+  const patterns=window.enPatterns;
+  const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
+  const fragments=new RegExp(keys.map(k=>k.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('|'),'g');
+  const hasJapanese=/[ぁ-ヿ一-龥、。（）　]/;
+  function english(s){
+    if(!s||!hasJapanese.test(s))return s;
+    if(Object.hasOwn(dictionary,s))return dictionary[s];
+    for(const [pattern,replacement] of patterns)s=s.replace(pattern,replacement);
+    return s.replace(fragments,k=>dictionary[k]);
+  }
+  const t=s=>Language.code==='en'?english(s):s;
+  window.I18n={english,t};
+
+  // Remember both sides of the last translation. A new sensor reading or
+  // card title supersedes its previous source, even on a reused element.
+  const originals=new WeakMap();
+  const attrs=['title','aria-label','aria-valuetext','alt','placeholder','label'];
+  const ignored='script,style,noscript,template,.languages,#filename';
+  function localize(node,name=''){
+    const value=name?node.getAttribute(name):node.data;
+    const saved=originals.get(node),prev=saved?.get(name);
+    if(prev && prev.en===value)return;
+    if(prev)saved.delete(name);
+    if(!value||!hasJapanese.test(value))return;
+    const en=english(value);
+    if(value===en)return;
+    if(!saved)originals.set(node,new Map());
+    originals.get(node).set(name,{ja:value,en});
+    if(name)node.setAttribute(name,en);
+    else node.data=en;
+  }
+  function visit(node,restore=false){
+    if(node.nodeType===1 && node.matches(ignored))return;
+    if(restore){
+      const values=originals.get(node);
+      if(values){
+        for(const [name,{ja,en}] of values){
+          if(name){if(node.getAttribute(name)===en)node.setAttribute(name,ja)}
+          else if(node.data===en)node.data=ja;
+        }
+        originals.delete(node);
+      }
+    }else if(node.nodeType===3)localize(node);
+    else if(node.nodeType===1)for(const name of attrs)if(node.hasAttribute(name))localize(node,name);
+    for(let child=node.firstChild;child;child=child.nextSibling)visit(child,restore);
+  }
+  // Observe changed UI nodes only in English mode. Changes to playback time,
+  // progress styles and camera data do not trigger a page-wide translation.
+  const updates=new MutationObserver(records=>{
+    for(const r of records){
+      if(!r.target.isConnected)continue;
+      const el=r.target.nodeType===1?r.target:r.target.parentElement;
+      if(!el||el.closest(ignored))continue;
+      if(r.type==='attributes')localize(r.target,r.attributeName);
+      else if(r.type==='characterData')localize(r.target);
+      else for(const n of r.addedNodes)if(n.isConnected)visit(n);
+    }
+  });
+  function render(){
+    updates.disconnect();
+    const restore=Language.code==='ja';
+    const title=document.querySelector('title');
+    for(const root of [document.body,title]){
+      visit(root,restore);
+      if(!restore)updates.observe(root,{subtree:true,childList:true,characterData:true,attributeFilter:attrs});
+    }
+  }
+  window.addEventListener('librarylanguage',render);
+  if(Language.code==='en')render();
+})();
+
+</script>
 <script>
 // Count requested ranges, including cancelled transfers, before any network I/O.
 // Only day totals and numeric settings can survive a reload. No URLs or media.
@@ -2692,6 +3391,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     row.periods.push([a,b,name,'auto']);row.periods.sort((x,y)=>x[0]-y[0]);
     if(!row.tasks.includes(name)){
       row.tasks=row.tasks.filter(t=>t!=='未判定');row.tasks.push(name);row.search+=' '+name+' 画面変化';
+      row.englishSearch=null;
     }
     row.newVisual=true;
     return true;
@@ -3808,7 +4508,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     canvas.hidden=false;
   }
   function text(c,s,x,y,size=20,col='#d7e5ee',align='left'){
-    c.fillStyle=col;c.font='500 '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillText(s,x,y);
+    c.fillStyle=col;c.font='500 '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillText(I18n.t(s),x,y);
   }
   function line(c,a,b,col,width=1){
     c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=width;c.stroke();
@@ -4041,6 +4741,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
           signal.throwIfAborted();note.textContent='同じ課題・材質の目標地形を撮影した写真です。';
         }else{
           const data=await read(file,signal);signal.throwIfAborted();model=data;
+          window.addEventListener('librarylanguage',()=>draw(),{signal});
           frame=index(initial,model.frames);model.setCommon(common);
           if(track){
             slider.max=model.frames-1;transport.hidden=false;
@@ -5021,6 +5722,15 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   const isVideo=row=>isMP4(row.key)&&!['cloud','image'].includes(row.kind);
   const pageSize=24, library=new Map(), choices=new Map();
   let activeFamily='', key, page=0, rows=[], filtered=[], tabLoad, cards=[], focused, closeView, delay;
+  const updateGuide=()=>$('#guide').href=Language.href('./guide.html#'+key);
+  window.addEventListener('librarylanguage',()=>{
+    updateGuide();
+    // DDBot renders a key on the canvas. Repaint only in-memory models.
+    for(const c of cards){
+      if(!c.src || c.job || !['terrain','track'].includes(c.row.ddKind))continue;
+      c.src.draw(c.canvas,c.fraction);
+    }
+  });
   const el=(tag,text='')=>{const item=document.createElement(tag);item.textContent=text;return item};
   function time(n){
     const ms=Math.max(0,Math.floor(n||0));
@@ -5200,11 +5910,12 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       stop(){
         if(c.job)c.job.abort();
         if(c.scratch){c.scratch.width=0;c.scratch=null}
-        if(!c.visible&&c.src){c.src.close();c.src=null}
+        // Keep only the small DDBot thumbnail arrays for relabeling the canvas.
+        if(!c.visible&&c.src&&!['terrain','track'].includes(row.ddKind)){c.src.close();c.src=null}
         c.drag=false;media.classList.remove('active');
       },
       dispose(){
-        this.visible=false;this.stop();canvas.width=0;
+        this.visible=false;this.stop();this.src?.close();this.src=null;canvas.width=0;
       }
     };
     let x, pid=null;
@@ -5267,7 +5978,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   function filter(keepPage=0){
     if(!rows.length)return;
     const terms=query.value.trim().toLowerCase().split(/\s+/);
-    filtered=rows.filter(o=>(!group.value||o.group===group.value)&&Labels.matches(o,basis.value,work.value)&&(!env.value||o.env.includes(env.value))&&terms.every(t=>o.search.includes(t)));
+    filtered=rows.filter(o=>(!group.value||o.group===group.value)&&Labels.matches(o,basis.value,work.value)&&(!env.value||o.env.includes(env.value))&&terms.every(t=>o.search.includes(t)||(o.englishSearch??=I18n.english(o.search).toLowerCase()).includes(t)));
     const dir=sort.value==='new'?-1:1;
     filtered.sort((a,b)=>sort.value==='size'?a.size-b.size:sets[key].research?(sort.value==='new'?a.idx-b.idx:nat.compare(a.title,b.title)):dir*(nat.compare(a.stamp,b.stamp)||nat.compare(a.session,b.session)));
     page=(Number.isInteger(keepPage)&&keepPage>0&&keepPage*pageSize<filtered.length)?keepPage:0;render();
@@ -5327,7 +6038,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     mobile.value=key;
     $('#source').href=spec.url||'https://huggingface.co/datasets/'+spec.repo;
     $('#sourceText').textContent=spec.research?'公開元':'Hugging Face';
-    $('#guide').href='./guide.html#'+key;
+    updateGuide();
     $('#credit').textContent='出典　'+[spec.provider,spec.repo?.split('/')[1]||spec.label,spec.license].filter(Boolean).join('  /  ');
     $('#availability').textContent=spec.publicStatus||'';
     $('#description').textContent=spec.description||Labels.describe[key]||'';
