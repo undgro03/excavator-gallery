@@ -67,6 +67,50 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 #views a{font-size:12px;margin-left:auto}
 #viewer .pointcloud{cursor:grab;touch-action:none}
 #viewer .pointcloud:active{cursor:grabbing}
+#detail.agDetail{width:min(96vw,1380px)}
+.agHelp{margin-left:auto;color:#536372;font-size:12px}
+.agWrap{background:#101b27;color:#dcebfa;padding:13px 16px;font-size:13px}
+.agStatus{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px}
+.agStatus:only-child,.agWrap:has(.agContent[hidden]) .agStatus{min-height:250px}
+.agStatus button{background:#e3f3ff;color:#14273b;padding:6px 12px;border-radius:5px}
+.agPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.agPair section{border-radius:9px;overflow:hidden;background:#0c1520;border:1px solid #263a4a}
+.agHeading{display:flex;align-items:center;justify-content:space-between;background:#203245;padding:9px 14px}
+.agHeading h3{font-size:15px;margin:0}.agHeading span{font-size:12px;color:#d1deed}
+#viewer .agPair canvas.pointcloud{height:auto;aspect-ratio:16/9;max-height:48vh}
+.agData{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 22px;padding:11px 1px 15px;letter-spacing:.01em}
+.agTip{color:#89e8f6}
+.agChapters{display:flex;gap:6px}
+.agChapters button{background:#203245;border:1px solid #41566e;flex:1;border-radius:6px;color:#dce8f4;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 3px;font-weight:650}
+.agChapters button span{font-size:11px;color:#adbed0;font-weight:450}
+.agChapters button:hover{background:#274259}
+.agChapters button[aria-pressed=true]{color:#fff1c8;border-color:#e0b356;background:#48391d}
+.agChapters button[aria-pressed=true] span{color:#f3cc77}
+.agWrap .transport{padding:14px 0 12px}.agWrap .transport select{background:#24384d;border-color:#3e5269;height:33px;font-size:12px}
+.agWrap .transport output{min-width:98px}.agWrap .play{min-width:104px}
+.agLegend{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;padding:11px 0 7px;border-top:1px solid #2b4053;font-size:12px}
+.agLegend span{display:inline-flex;gap:6px;align-items:center}
+.agLegend span:before{content:'';width:10px;height:10px;border-radius:50%;background:#6ad995}
+.agLegend .end:before{background:#ffb452}.agLegend .trace:before,.agLegend .guide:before{height:3px;width:20px;border-radius:1px;background:#6decff}
+.agLegend .guide:before{height:0;background:none;border-top:2px dashed #fff}
+.agNote{font-size:12px;color:#b7c6d6;line-height:1.6}
+@media(max-width:800px){
+  .agHelp{display:none}.agPair{gap:8px}.agHeading{padding:6px 8px}.agHeading h3{font-size:13px}.agHeading span{font-size:11px}
+  .agWrap{padding:9px 10px}.agData{font-size:12px}.agChapters button{flex-direction:column;gap:2px;padding:5px 2px}
+  .agWrap .transport{gap:6px;flex-wrap:wrap}.agWrap .transport input{order:-1;flex:1 1 100%}
+  .agWrap .transport button{height:30px;padding:0 7px;min-width:26px}
+  .agWrap .transport select{height:30px;padding:0 4px;max-width:78px}
+  .agWrap .transport output{margin-left:auto;min-width:0;font-size:11px}
+}
+@media(max-width:600px){
+  .agPair{grid-template-columns:minmax(0,1fr)}
+  .agDetail #detailMeta{display:none}
+  #viewer .agPair canvas.pointcloud{max-height:21dvh}
+  .agWrap .agData{padding:8px 0;font-size:11px}.agChapters{gap:4px}
+  .agChapters button{font-size:12px}.agChapters button span{font-size:10px}
+  .agLegend{gap:6px 11px}.agLegend,.agNote{font-size:11px}
+  .agWrap .transport{padding:8px 0}
+}
 #viewer .timing:only-child{padding:18px}
 @media(max-width:1120px){#tabs{gap:16px}#tabs button{font-size:13px}.filters{font-size:13px}.filters select{padding-inline:8px}.header-in{gap:16px}}
 @media(max-width:980px){header #tabs{display:none}#mobileSet{display:block;max-width:200px;min-width:130px;height:34px;margin-left:8px;font-size:14px}.header-in{padding:10px 0}.filters select{max-width:32vw}.filters .search{flex:1 1 28%}.filters #resetFilters{padding-inline:4px}}
@@ -2859,7 +2903,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     adapti:{
       label:'AdaptiGraph', title:'物性に応じたロボット操作', provider:'UIUC・Columbia University',
       url:project, datasetUrl:archive, publicStatus:'公式デモ・シミュレーションデータの一部を公開',
-      description:'物性への適応や粒径・剛性の違いを比較した公式映像です。「公式デモ」から粒状物・布・ロープの3D点群に切り替えると、公開データの各100試行を閲覧できます。',
+      description:'「公式デモ」から粒状物・布・ロープの3D点群に切り替えると、素材ごとに100試行を選べます。各試行では点群と道具の動きを並べて連続再生できます。',
       items:adaptive
     },
     uiuc:{
@@ -3003,9 +3047,36 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     c.beginPath();c.arc(24,24,23,0,Math.PI*2);c.fill();
     return dot;
   }
-  function create({xyz,frames,points,material}) {
-    if (!Number.isSafeInteger(points)||!Number.isSafeInteger(frames)||points<1||
-      frames<1||xyz.length!==frames*points*3) throw Error('粒子数とフレーム数が一致しません。');
+  // Reproduce process_eef in the authors' dynamics/preprocess/preprocess.py.
+  // Coordinates are PyFlex XYZ (Y up), rotations are xyzw, not wxyz.
+  // src/config/dynamics/{granular,rope,cloth}.yaml defines the local tip points.
+  const tips={
+    granular:[[.5,.045,1.25],[-.5,.045,1.25],[0,.045,1.25],[.25,.045,1.25],[-.25,0,1.25]],
+    rope:[[0,0,1]],cloth:[[0,-.2,.6],[0,.2,.6]]
+  };
+  function toolFrames({states,frames,material,links}){
+    if(!states)return null;
+    if(links!==(material==='cloth'?2:1))throw Error('先端の数が素材の設定と一致しません。');
+    return Array.from({length:frames},(_,i)=>{
+      // flex_env.step records a settled frame after returning the robot home.
+      // It must never be connected to the path through the workpiece.
+      if(i===frames-1)return null;
+      const origins=[];
+      const points=tips[material].map(([a,b,c],j)=>{
+        const k=(i*links+Math.min(j,links-1))*14;
+        const [x,y,z,w]=states.subarray(k+6,k+10);
+        const scale=2/(x*x+y*y+z*z+w*w);
+        if(!Number.isFinite(scale))throw Error('先端姿勢の記録を確認できません。');
+        const u=scale*(y*c-z*b),v=scale*(z*a-x*c),s=scale*(x*b-y*a);
+        const r=states.subarray(k,k+3);origins.push(r);
+        return [r[0]+a+w*u+y*s-z*v,r[1]+b+w*v+z*u-x*s,r[2]+c+w*s+x*v-y*u];
+      });
+      const center=material==='granular'?points[2]:material==='rope'?points[0]:
+        points[0].map((v,k)=>(v+points[1][k])/2);
+      return {points,center,origins};
+    });
+  }
+  function camera({xyz,material},operations=[]){
     const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
     for(let i=0;i<xyz.length;i++) {
       const axis=i%3,v=xyz[i];
@@ -3014,10 +3085,37 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       if (v>hi[axis]) hi[axis]=v;
     }
     if (!lo.every(Number.isFinite)) throw Error('表示できる粒子がありません。');
+    const ground=lo[1];
+    // Include every command in the initial fit to avoid camera jumps on cuts.
+    // action is expressed in the robot's horizontal coordinates (X, -Z).
+    for(const {action:a} of operations){
+      for(const i of [0,2]){
+        const margin=material==='rope'?.13:.5;
+        lo[0]=Math.min(lo[0],a[i]-margin);hi[0]=Math.max(hi[0],a[i]+margin);
+        lo[2]=Math.min(lo[2],-a[i+1]-margin);hi[2]=Math.max(hi[2],-a[i+1]+margin);
+      }
+      hi[1]=Math.max(hi[1],ground+(material==='cloth'?1.08:.74));
+    }
     const extent=hi.map((v,i)=>v-lo[i]);
     const center=lo.map((v,i)=>v+extent[i]/2);
     const unit=Math.max(1e-6,...extent);
     const floor=-extent[1]/(2*unit)-.017;
+    const rig={center,unit,extent,floor,ground,
+      reset(){rig.yaw=-.45;rig.pitch=material==='cloth'?.68:.52},
+      top(){rig.yaw=0;rig.pitch=Math.PI/2},
+      rotate(dx,dy){
+        if(!Number.isFinite(dx+dy))return;
+        rig.yaw=(rig.yaw+dx)%(2*Math.PI);
+        rig.pitch=Math.max(.035,Math.min(Math.PI/2,rig.pitch+dy));
+      }};
+    rig.reset();return rig;
+  }
+  function create(data,rig=camera(data)) {
+    const {xyz,frames,points,material,action}=data;
+    if (!Number.isSafeInteger(points)||!Number.isSafeInteger(frames)||points<1||
+      frames<1||xyz.length!==frames*points*3) throw Error('粒子数とフレーム数が一致しません。');
+    const {center,unit,extent,floor,ground}=rig;
+    const tools=toolFrames(data);
     const colors=palette[material]||palette.granular;
     const sprites=Array.from({length:12},(_,i)=>bead(colors[0].map((c,j)=>c+(colors[1][j]-c)*i/11)));
     const samples=Array.from({length:points},(_,i)=>{
@@ -3026,15 +3124,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       return {sprite:sprites[Math.min(11,Math.max(0,Math.round(t*11)))]||sprites[5]};
     });
     const order=[];
-    let yaw,pitch;
-    function reset() {yaw=-.45;pitch=material==='cloth' ? .68 : .52;}
-    reset();
-    function rotate(yawDelta,pitchDelta) {
-      if (!Number.isFinite(yawDelta)||!Number.isFinite(pitchDelta)) return;
-      yaw=(yaw+yawDelta)%(Math.PI*2);
-      pitch=Math.min(1.54,Math.max(.035,pitch+pitchDelta));
-    }
-    function draw(canvas,frameIndex) {
+    function draw(canvas,frameIndex,mode='particles') {
+      const {yaw,pitch}=rig;
       if (canvas.width!==W) canvas.width=W;
       if (canvas.height!==H) canvas.height=H;
       const c=canvas.getContext('2d');
@@ -3071,6 +3162,21 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
         }
         c.stroke();
       }
+      const at=([x,y,z])=>{
+        const p=project((x-center[0])/unit,(y-center[1])/unit,(z-center[2])/unit);
+        return [p.x*px,p.y*px];
+      };
+      if(mode==='tool'){
+        // The pale dots give spatial context using the same frame and camera.
+        c.fillStyle='#b2c8da48';
+        for(let i=0;i<points;i++){
+          const k=i0+i*3;
+          const [x,y]=at(xyz.subarray(k,k+3));
+          c.fillRect(x-2,y-2,4,4);
+        }
+        drawTool(c,at,tools,frameIndex,material,action,ground,false);
+        c.restore();return;
+      }
       const weight=material==='cloth' ? .74 : material==='rope' ? .49 : .58;
       const radius=Math.max(2.1,Math.min(10,weight*px/Math.sqrt(points)));
       order.length=0;
@@ -3092,11 +3198,58 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
         c.globalAlpha=Math.min(1,.94-.18*p.depth);
         c.drawImage(p.sprite,p.x-p.r,p.y-p.r,2*p.r,2*p.r);
       }
+      if(mode==='overlay'){
+        c.globalAlpha=1;
+        drawTool(c,at,tools,frameIndex,material,action,ground,true);
+      }
       c.restore();
     }
-    return {draw,rotate,reset};
+    return {draw,rotate:rig.rotate,reset:rig.reset,tools};
   }
-  window.CloudView={create};
+  function drawTool(c,project,tools,i,material,a,ground,overlay){
+    const tool=tools[i];
+    c.lineCap='round';c.lineJoin='round';
+    function stroke(pts,color,width,fill){
+      c.beginPath();
+      for(const p of pts)c.lineTo(...project(p));
+      if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+      c.strokeStyle=color;c.lineWidth=width;c.stroke();
+    }
+    function dot(p,r,color,outline='#0e2432'){
+      c.beginPath();c.arc(...project(p),r,0,Math.PI*2);
+      c.fillStyle=color;c.fill();c.strokeStyle=outline;c.lineWidth=2.5;c.stroke();
+    }
+    if(!overlay){
+      const start=[a[0],ground,-a[1]],end=[a[2],ground,-a[3]];
+      c.setLineDash([10,9]);stroke([start,end],'#f0f7ffe0',3);c.setLineDash([]);
+      const path=tools.slice(0,i+1).filter(Boolean).map(t=>t.center);
+      stroke(path,'#092a38',8);stroke(path,'#6decff',4);
+      dot(start,11,'#6ad995');dot(end,11,'#ffb452');
+    }
+    if(!tool)return;
+    const {points,origins,center}=tool;
+    const toward=(p,q,t)=>p.map((v,j)=>v+(q[j]-v)*t);
+    const stem=(p,q)=>{
+      const top=toward(p,q,.44);
+      stroke([p,top],'#052232',16);stroke([p,top],'#a1dcf4',10);
+      stroke([p,top],'#f2fbff',3);
+    };
+    if(material==='granular'){
+      const [left,right]=points;
+      const upper=p=>p.map((v,j)=>v+(origins[0][j]-center[j])*.26);
+      const vertices=[left,right,upper(right),upper(left)];
+      stem(center,origins[0]);
+      stroke(vertices,'#0c334a',8,'#168fbcda');stroke(vertices,'#a4f0ff',3);
+      for(const p of points)dot(p,5,'#d4faff');
+    }else if(material==='cloth'){
+      for(let j=0;j<2;j++){
+        stem(points[j],origins[j]);dot(points[j],8,'#e2faff');
+      }
+      stroke(points,'#b9e8ff',2);
+    }else stem(center,origins[0]);
+    dot(center,9,'#00d9f8','#f0fcff');
+  }
+  window.CloudView={create,camera,toolFrames};
 })();
 
 </script>
@@ -3133,131 +3286,336 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       const m=path.match(/^(granular|cloth|rope)\/(\d{6})\/0([1-5])\.h5$/);
       if(m&&m[1]===id){
         check(short(p+10)===8&&!(short(p+8)&1)&&packed>0&&at+packed<size&&unpacked>6528);
-        const label='操作 '+m[3];
         files.push({
-          kind:'cloud',title:material+' · 試行 '+m[2].slice(-3)+' · '+label,
-          url,size:packed,path,at,unpacked,archiveSize:size,material:id,operation,
-          tags:[material,label,'点群',path],env:['シミュレーション'],
-          credit:'AdaptiGraph · HDF5 /positions · 公開シミュレーション'
+          kind:'cloud',trial:m[2].slice(-3),step:Number(m[3]),url,size:packed,
+          path,at,unpacked,archiveSize:size,material:id
         });
       }
       p+=46+len+short(p+30)+short(p+32);
     }
     check(p===end&&files.length);
-    return files.sort((a,b)=>a.path.localeCompare(b.path));
+    const trials=new Map();
+    for(const f of files.sort((a,b)=>a.path.localeCompare(b.path))){
+      if(!trials.has(f.trial))trials.set(f.trial,[]);
+      trials.get(f.trial).push(f);
+    }
+    return [...trials].map(([trial,sequence])=>({
+      kind:'cloud',title:material+' · 試行 '+trial,trial,sequence,operation,url,
+      tags:[material,sequence.length+'操作','点群','操作系列',...sequence.map(f=>f.path)],
+      env:['シミュレーション'],credit:'AdaptiGraph · HDF5 /positions · /eef_states · /action'
+    }));
   }
   function layout(bytes,unpacked){
     const {child,message,u64,u32}=MotionSource.hdfHeader(bytes);
-    const positions=child(u64(64),['positions']);
-    const shape=message(positions,1,32),type=message(positions,3,12),store=message(positions,8,18);
-    const frames=u64(shape+8),points=u64(shape+16),start=u64(store+2),length=u64(store+10);
-    check(bytes[shape+1]===3&&u64(shape+24)===3&&frames>0&&frames<=1000&&points>0&&points<=10000);
-    check((bytes[type]&15)===1&&!(bytes[type+1]&1)&&u32(type+4)===4);
-    check(bytes[store]===3&&bytes[store+1]===1&&length===frames*points*12);
-    check(start%4===0&&start+length<=Math.min(8388608,unpacked));
-    return {frames,points,start,end:start+length};
+    function field(name){
+      const address=child(u64(64),[name]);
+      const shape=message(address,1,16),type=message(address,3,12),store=message(address,8,18);
+      const rank=bytes[shape+1],width=u32(type+4);
+      check(rank>=1&&rank<=3&&bytes[shape]===1);
+      message(address,1,8+rank*8);
+      const dims=Array.from({length:rank},(_,i)=>u64(shape+8+i*8));
+      const start=u64(store+2),length=u64(store+10);
+      check((bytes[type]&15)===1&&!(bytes[type+1]&1)&&[4,8].includes(width));
+      check(bytes[store]===3&&bytes[store+1]===1&&length===dims.reduce((a,b)=>a*b,width));
+      check(length>0&&start+length<=Math.min(8388608,unpacked));
+      return {dims,start,width,end:start+length};
+    }
+    const pos=field('positions'),eef=field('eef_states'),act=field('action');
+    const [frames,points,axes]=pos.dims;
+    check(axes===3&&frames>0&&frames<=1000&&points>0&&points<=10000&&pos.width===4&&pos.start%4===0);
+    check(act.dims.length===1&&act.dims[0]===4&&act.end<=bytes.length);
+    check(eef.dims[0]===frames&&eef.dims.at(-1)===14&&[2,3].includes(eef.dims.length));
+    const links=eef.dims.length===3?eef.dims[1]:1;
+    check(links===1||links===2);
+    const action=numbers(bytes,act);
+    return {frames,points,pos,eef,links,action,end:Math.max(pos.end,eef.end,act.end)};
   }
-  async function read(file,signal){
-    const {url,at,size,archiveSize,path,unpacked,material}=file;
-    const stop=Math.min(at+size+512,at+1800000,archiveSize);
+  function numbers(bytes,{start,end,width}){
+    // An odd particle count can leave float64 link states only 4-byte aligned.
+    const v=view(bytes),values=new Float64Array((end-start)/width);
+    for(let i=0;i<values.length;i++){
+      const at=start+i*width;
+      values[i]=width===8?v.getFloat64(at,true):v.getFloat32(at,true);
+    }
+    check(values.every(Number.isFinite));return values;
+  }
+  async function read(file,signal,mode='full'){
+    const {url,at,size,archiveSize,path,unpacked}=file;
+    const stop=Math.min(at+size+512,at+32768,archiveSize);
     const b=await readBytes(url,at,stop,signal),v=view(b);
     const n=v.getUint16(26,true),start=30+n+v.getUint16(28,true);
     check(v.getUint32(0,true)===0x04034b50&&v.getUint16(8,true)===8&&start<512);
     check(new TextDecoder().decode(b.subarray(30,30+n))===path);
-    // Image-bearing validation files expand to hundreds of MB. Stop inflation
-    // as soon as /positions is complete, before the image arrays.
-    let pos=at+start;
-    const stream=new ReadableStream({
-      async pull(controller){
-        signal.throwIfAborted();
-        if(pos>=at+start+size){controller.close();return}
-        if(pos<stop){
-          const end=Math.min(pos+32768,stop,at+start+size);
-          controller.enqueue(b.subarray(pos-at,end-at));pos=end;
-        }else{
-          if(pos-at>=4194304)throw Error('この操作の座標データが大きすぎます。');
-          const end=Math.min(pos+262144,at+start+size);
-          controller.enqueue(await readBytes(url,pos,end,signal));pos=end;
-        }
-      }
-    });
-    const reader=stream.pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-    let length=0,info,output=new Uint8Array(16384);
-    try{
+    // Read the headers for the timeline, a single frame for thumbnails, and
+    // only the two state arrays for playback. Never inflate the camera payload.
+    // Feed compressed blocks explicitly. A pull-based range stream can fetch
+    // several more blocks before the inflater delivers even the first frame.
+    const zip=new DecompressionStream('deflate-raw');
+    const reader=zip.readable.getReader(),writer=zip.writable.getWriter();
+    let length=0,info,output=new Uint8Array(16384),complete=false,failure;
+    const drain=(async()=>{
       for(;;){
-        signal.throwIfAborted();
-        const part=await reader.read();check(!part.done);
-        const value=part.value;
+        const {done,value}=await reader.read();if(done)break;
+        if(complete)continue;
         if(!info&&length+value.length>=16384){
           output.set(value.subarray(0,16384-length),length);
           info=layout(output,unpacked);
-          const full=new Uint8Array(info.end);
-          full.set(output.subarray(0,info.end));output=full;
+          if(mode==='header'){complete=true;continue}
+          const full=new Uint8Array(mode==='preview'?info.pos.start+info.points*12:info.end);
+          full.set(output.subarray(0,full.length));output=full;
         }
         output.set(value.subarray(0,output.length-length),length);
         length+=value.length;
-        if(info&&length>=info.end)break;
+        complete=!!info&&length>=output.length;
       }
-    }finally{await reader.cancel().catch(()=>{})}
-    const {frames,points}=info;
-    const xyz=new Float32Array(output.buffer,info.start,frames*points*3);
+    })().catch(err=>{failure=err;reader.cancel().catch(()=>{})});
+    try{
+      const limit=at+start+size;
+      let pos=at+start;
+      while(pos<limit&&!complete&&!failure){
+        signal.throwIfAborted();
+        if(pos-at>=4194304)throw Error('この操作の座標データが大きすぎます。');
+        const end=Math.min(pos<stop?stop:pos+(mode==='full'?524288:32768),limit);
+        const block=pos<stop?b.subarray(pos-at,end-at):await readBytes(url,pos,end,signal);
+        for(let offset=0;offset<block.length&&!complete&&!failure;offset+=32768){
+          await writer.write(block.subarray(offset,offset+32768));
+          if(pos<stop&&!info)await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        pos=end;
+      }
+      if(!complete&&!failure){await writer.close();await drain}
+      if(failure)throw failure;
+      check(complete);
+      if(mode==='header')return info;
+    }finally{
+      await reader.cancel().catch(()=>{});await writer.abort().catch(()=>{});
+    }
+    const frames=mode==='preview'?1:info.frames,points=info.points;
+    const xyz=new Float32Array(output.buffer,info.pos.start,frames*points*3);
     check(xyz.every(Number.isFinite));
-    return {frames,points,...CloudView.create({xyz,frames,points,material})};
+    const states=mode==='full'?numbers(output,info.eef):null;
+    return {frames,points,xyz,material:file.material,action:info.action,links:info.links,states};
   }
-  const index=(f,count)=>Math.max(0,Math.min(count-1,Math.round(f*(count-1))));
+  function position(f,count){
+    const scaled=Math.min(1,Math.max(f,0))*count;
+    const step=Math.min(count-1,Math.floor(scaled));
+    return {step,progress:scaled-step};
+  }
+  // Each card represents a whole episode. Only fetch a requested operation
+  // while scrubbing, with one operation in memory per visible preview.
   async function open(file){
-    const scene=await read(file,file.signal);
-    return {duration:scene.frames,draw(canvas,f){const i=index(f,scene.frames);scene.draw(canvas,i);return i},close(){}};
-  }
-  function show(row,initial,{problem}){
-    const get=s=>document.querySelector(s);
-    const root=get('#viewer'),tabs=get('#views'),file=row.files[0];
-    const ctrl=new AbortController(),signal=ctrl.signal;
-    get('#filename').textContent=file.name;
-    get('#fileLink').href=file.link;
-    get('#filesize').textContent=row.origin;
-    tabs.replaceChildren();
-    root.innerHTML='<canvas class="pointcloud" hidden tabindex="0" aria-label="3D点群。ドラッグまたは矢印キーで回転"></canvas><div class="transport" hidden><button class="play">▶ 再生</button><button class="nudge">−1</button><input type="range" aria-label="フレーム" min="0" step="1"><button class="nudge">+1</button><output></output></div><div class="timing">点群を読み込み中…</div>';
-    const [canvas,transport,note]=root.children;
-    const [play,back,slider,next,frame]=transport.children;
-    let timer,playing=false;
-    function pause(){clearInterval(timer);playing=false;play.textContent='▶ 再生'}
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
-    read(file,signal).then(scene=>{
-      if(signal.aborted)return;
-      const reset=document.createElement('button');reset.textContent='視点を戻す';tabs.append(reset);
-      const {frames,points}=scene;
-      let i=index(initial,frames);
-      slider.max=frames-1;
-      function draw(value){
-        i=Math.max(0,Math.min(value,frames-1));slider.value=i;
-        scene.draw(canvas,i);frame.textContent=(i+1)+' / '+frames+' フレーム';
+    const files=file.sequence;
+    let current,scene;
+    return {duration:files.length,label(f){
+      return '操作 '+files[position(f,files.length).step].step+' / '+files.length;
+    },async draw(canvas,f,signal){
+      const {step,progress}=position(f,files.length);
+      const preview=progress===0;
+      if(current!==step||(!preview&&scene.frames===1)){
+        const data=await read(files[step],signal,preview?'preview':'full');
+        signal.throwIfAborted();
+        scene={...CloudView.create(data),frames:data.frames};current=step;
       }
-      note.textContent=points.toLocaleString('ja-JP')+'点　ドラッグで回転。収録間隔が一定でないため、フレーム順に等間隔で再生します。';
-      canvas.hidden=transport.hidden=false;
-      draw(i);
-      back.onclick=()=>{pause();draw(i-1)};next.onclick=()=>{pause();draw(i+1)};
-      slider.oninput=()=>{pause();draw(+slider.value)};
-      play.onclick=()=>{
-        if(playing){pause();return}
-        if(i===frames-1)draw(0);
-        playing=true;play.textContent='Ⅱ 停止';
-        timer=setInterval(()=>{draw(i+1);if(i===frames-1)pause()},125);
+      scene.draw(canvas,Math.round(progress*(scene.frames-1)));return step;
+    },close(){current=scene=null}};
+  }
+  window.AdaptiData={groups,load,open,read,position};
+})();
+
+</script>
+<script>
+// A trial is an ordered list of recorded operations. No frame interpolation,
+// guessed timing, or matching to the separate demonstration videos.
+(() => {
+  'use strict';
+  const get=s=>document.querySelector(s);
+  const tools={granular:'押し板',cloth:'左右の指',rope:'押し棒'};
+  const fixed=value=>Math.abs(value)<.005?'0.00':value.toFixed(2);
+  const tuple=values=>'('+values.map(fixed).join(', ')+')';
+  function show(row,initial,{problem}){
+    const root=get('#viewer'),tabs=get('#views'),files=row.files,material=files[0].material;
+    const ctrl=new AbortController(),signal=ctrl.signal;
+    const previousHash=location.hash.split('/').slice(0,2).join('/');
+    const hash='#adapti/'+material+'/'+row.trial;
+    history.replaceState(null,'',hash);
+    const initialPos=AdaptiData.position(initial,files.length);
+    const by=s=>root.querySelector(s);
+    const dialog=get('#detail');dialog.classList.add('agDetail');
+    tabs.innerHTML='<button class="agHome">視点を戻す</button><button class="agTop">真上から</button>'+
+      '<button class="agOverlay" aria-pressed="false">点群に道具を重ねる</button>'+
+      '<span class="agHelp">左右どちらの画面でもドラッグで視点を回転</span>';
+    root.innerHTML='<div class="agWrap">'+
+      '<div class="agStatus" role="status"></div>'+
+      '<div class="agContent" hidden>'+
+        '<div class="agPair">'+
+          '<section><div class="agHeading"><h3>3D点群</h3><span class="agCount"></span></div>'+
+          '<canvas class="pointcloud" tabindex="0" aria-label="3D点群。ドラッグまたは矢印キーで回転"></canvas></section>'+
+          '<section><div class="agHeading"><h3 class="agTool"></h3><span class="agPhase"></span></div>'+
+          '<canvas class="pointcloud" tabindex="0" aria-label="ロボット先端の動き。ドラッグまたは矢印キーで回転"></canvas></section>'+
+        '</div>'+
+        '<div class="agData"><span class="agCmd"></span><span class="agTip"></span></div>'+
+        '<div class="agChapters" role="group" aria-label="操作の先頭へ移動"></div>'+
+        '<div class="transport"><button class="play">▶ 連続再生</button>'+
+          '<button class="nudge agPrevious" aria-label="前のフレーム">−1</button>'+
+          '<input type="range" aria-label="試行全体のフレーム" min="0" step="1" value="0">'+
+          '<button class="nudge agNext" aria-label="次のフレーム">+1</button><output></output>'+
+          '<select aria-label="再生速度"><option value="4">0.5倍速</option><option value="8" selected>等速</option>'+
+          '<option value="16">2倍速</option><option value="32">4倍速</option></select></div>'+
+        '<div class="agLegend"><span class="start">指令の始点</span><span class="end">指令の終点</span>'+
+          '<span class="trace">先端の軌跡</span><span class="guide">指令方向</span></div>'+
+        '<p class="agNote">道具は記録された位置と姿勢から模式的に表示しています。座標はシミュレータ単位です。記録間隔は一定ではなく、等速では毎秒8コマを表示します。</p>'+
+      '</div></div>';
+    const [left,right]=root.querySelectorAll('canvas');
+    const slider=by('input'),speed=by('select'),play=by('.play'),status=by('.agStatus');
+    const over=tabs.querySelector('.agOverlay'),steps=by('.agChapters');
+    const cache=new Map(),prefetched=new Set();
+    let ranges=[],rig,total=0,absolute=0,local=0,which=-1,scene,serial=0,timer,lag;
+    let playing=false,overlay=false,waiting=false;
+    by('.agTool').textContent=tools[material]+'の操作';
+    get('#filesize').textContent=row.origin;
+    get('#fileLink').href=files[0].link;
+    get('#filename').textContent=files[initialPos.step].path;
+    function message(text='',again){
+      status.replaceChildren(document.createTextNode(text));status.hidden=!text;
+      if(again){
+        const retry=document.createElement('button');retry.textContent='再試行';retry.onclick=again;
+        status.append(retry);
+      }
+    }
+    function pause(){
+      clearTimeout(timer);playing=false;play.setAttribute('aria-pressed','false');
+      play.textContent=absolute===total-1?'▶ 最初から':'▶ 連続再生';
+    }
+    function fetchStep(i){
+      if(!cache.has(i)){
+        const p=AdaptiData.read(files[i],signal).then(data=>{
+          signal.throwIfAborted();
+          if(data.frames!==ranges[i].frames)throw Error('収録フレーム数を確認できません。');
+          return {...CloudView.create(data,rig),points:data.points};
+        });
+        cache.set(i,p);
+        p.catch(()=>{if(cache.get(i)===p)cache.delete(i)});
+      }
+      return cache.get(i);
+    }
+    function render(){
+      if(!scene)return;
+      scene.draw(left,local,overlay?'overlay':'particles');scene.draw(right,local,'tool');
+      const tip=scene.tools[local];
+      by('.agTip').textContent=tip?(material==='cloth'?'指先の中点':'先端')+' (X, Y, Z)　'+tuple(tip.center):'静置後の地形・先端は非表示';
+      by('.agPhase').textContent='操作 '+files[which].step+'　'+(local+1)+' / '+ranges[which].frames+' コマ'+(!tip?'　静置後':'');
+    }
+    function schedule(){
+      clearTimeout(timer);
+      if(!playing||signal.aborted||waiting)return;
+      if(absolute>=total-1){pause();return}
+      // Only prefetch the immediately following operation during playback.
+      if(which+1<files.length&&!cache.has(which+1)&&!prefetched.has(which+1)){
+        prefetched.add(which+1);
+        fetchStep(which+1).catch(()=>{}); // report a failure only if the step is requested
+      }
+      timer=setTimeout(()=>seek(absolute+1),1000/Number(speed.value));
+    }
+    async function seek(index){
+      clearTimeout(timer);clearTimeout(lag);
+      const id=++serial;
+      const target=Math.min(total-1,Math.max(0,index));
+      const next=ranges.findIndex(r=>target<r.end);
+      waiting=true;
+      if(which!==next){
+        message('操作 '+files[next].step+' を読み込み中…');
+        try{
+          const data=await fetchStep(next);
+          if(signal.aborted||serial!==id)return;
+          scene=data;which=next;
+        }catch(err){
+          if(signal.aborted||serial!==id)return;
+          waiting=false;pause();
+          message('操作 '+files[next].step+'　'+problem(err),()=>seek(target));return;
+        }
+        const a=ranges[which].action;
+        by('.agCmd').textContent='操作指令 (X, Z)　'+tuple([a[0],-a[1]])+' → '+tuple([a[2],-a[3]]);
+        by('.agCount').textContent=scene.points.toLocaleString('ja-JP')+' 点';
+        get('#filename').textContent=files[which].path;
+        for(const [i,b] of [...steps.children].entries())b.setAttribute('aria-pressed',String(i===which));
+      }
+      message();waiting=false;absolute=target;local=target-ranges[which].start;
+      slider.value=target;by('output').textContent=(target+1)+' / '+total+' コマ';
+      slider.setAttribute('aria-valuetext','操作 '+files[which].step+' の '+(local+1)+' コマ目');
+      by('.agContent').hidden=false;render();
+      if(playing)schedule();else pause();
+    }
+    function bind(canvas){
+      let pointer;
+      canvas.onpointerdown=e=>{
+        if(e.isPrimary&&e.button===0){pointer=e;canvas.setPointerCapture(e.pointerId)}
       };
-      reset.onclick=()=>{scene.reset();draw(i)};
-      canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)canvas.setPointerCapture(e.pointerId)};
       canvas.onpointermove=e=>{
-        if(!canvas.hasPointerCapture(e.pointerId))return;
-        scene.rotate(e.movementX*.009,e.movementY*.009);draw(i);
+        if(!pointer||!canvas.hasPointerCapture(e.pointerId))return;
+        rig.rotate((e.clientX-pointer.clientX)*.009,(e.clientY-pointer.clientY)*.009);
+        pointer=e;render();
       };
+      canvas.onlostpointercapture=()=>{pointer=null};
       canvas.onkeydown=e=>{
         const delta={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]}[e.key];
-        if(delta){e.preventDefault();scene.rotate(...delta);draw(i)}
+        if(delta){e.preventDefault();rig.rotate(...delta);render()}
       };
-    }).catch(err=>{if(!signal.aborted)note.textContent=problem(err)});
-    return ()=>{pause();ctrl.abort();tabs.replaceChildren();root.replaceChildren()};
+    }
+    bind(left);bind(right);
+    tabs.querySelector('.agHome').onclick=()=>{rig?.reset();render()};
+    tabs.querySelector('.agTop').onclick=()=>{rig?.top();render()};
+    over.onclick=()=>{overlay=!overlay;over.setAttribute('aria-pressed',String(overlay));render()};
+    by('.agPrevious').onclick=()=>{pause();seek(absolute-1)};
+    by('.agNext').onclick=()=>{pause();seek(absolute+1)};
+    slider.oninput=()=>{
+      pause();clearTimeout(lag);
+      const target=Number(slider.value);
+      if(target>=ranges[which].start&&target<ranges[which].end)seek(target);
+      else{
+        serial++;waiting=false;
+        lag=setTimeout(()=>seek(target),110);
+      }
+    };
+    slider.onchange=()=>{pause();seek(Number(slider.value))};
+    play.onclick=()=>{
+      if(playing){pause();return}
+      playing=true;play.textContent='Ⅱ 一時停止';play.setAttribute('aria-pressed','true');
+      if(absolute===total-1)seek(0);else schedule();
+    };
+    speed.onchange=schedule;
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
+    dialog.querySelector('.meter').addEventListener('click',pause,{signal});
+    async function prepare(){
+      message('操作の順序と点群を読み込み中…');
+      try{
+        const selected=initialPos.step;
+        // Build a frame-accurate slider from the other operations' headers,
+        // without downloading their point clouds or embedded camera images.
+        const parts=await Promise.all(files.map((f,i)=>AdaptiData.read(f,signal,i===selected?'full':'header')));
+        signal.throwIfAborted();
+        total=0;steps.replaceChildren();
+        ranges=parts.map(({frames,action},i)=>{
+          const start=total;total+=frames;
+          const b=document.createElement('button');b.textContent='操作 '+files[i].step;
+          const detail=document.createElement('span');detail.textContent=frames+'コマ';b.append(detail);
+          b.onclick=()=>seek(start);steps.append(b);
+          return {frames,action,start,end:total};
+        });
+        slider.max=total-1;
+        rig=CloudView.camera(parts[selected],ranges);
+        cache.set(selected,Promise.resolve({...CloudView.create(parts[selected],rig),points:parts[selected].points}));
+        const r=ranges[selected];
+        await seek(r.start+Math.round(initialPos.progress*(r.frames-1)));
+      }catch(err){if(!signal.aborted)message(problem(err),prepare)}
+    }
+    prepare();
+    return ()=>{
+      serial++;pause();clearTimeout(lag);ctrl.abort();cache.clear();
+      dialog.classList.remove('agDetail');tabs.replaceChildren();root.replaceChildren();
+      if(location.hash===hash)history.replaceState(null,'',previousHash);
+    };
   }
-  window.AdaptiData={groups,load,open,show};
+  window.AdaptiPlayer={show};
 })();
 
 </script>
@@ -4417,7 +4775,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   function record(key,x,idx){
     if(key==='ddbot'&&x.ddKind)return DDBotData.record(x,idx);
     const spec=specs[key], title=x.title, parts=title.split(' · '), obj=x.tags||[];
-    const files=x.kind==='cloud'?[{...x,name:x.path,link:spec.datasetUrl}]:[x,...(x.views||[])].map(v=>({
+    const files=x.sequence?x.sequence.map(f=>({...f,name:f.path,link:spec.datasetUrl+'/blob/main/'+f.material+'.zip'})):[x,...(x.views||[])].map(v=>({
       name:decodeURIComponent(v.url.split('/').pop()),url:v.url,link:v.url.replace(/\/resolve\/(main|[a-f0-9]{40})\//,'/blob/$1/'),
       size:v.size||0,view:v.view||'',kind:v.kind
     }));
@@ -4440,11 +4798,11 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     }
     const size=files.reduce((sum,v)=>sum+v.size,0),keyfile=files[0].name;
     const type=x.kind==='cloud'?'3D点群':x.kind==='image'?(files.length>1?'RGB・深度':'写真'):'動画';
-    const summary=x.kind==='cloud'?[type,'HDF5',group]:[type,size?Catalog.sizeText(size):'',key==='adapti'||key==='gpwm'?'公式デモ':''].filter(Boolean);
+    const summary=x.sequence?[group+'を連続再生',type+'・操作軌跡']:[type,size?Catalog.sizeText(size):'',key==='adapti'||key==='gpwm'?'公式デモ':''].filter(Boolean);
     if(key==='acwm'&&window.AcwmPose?.supports(files[0]))summary.push('3D 操作指令');
     if(key==='uiuc')summary.push('操作条件・採取体積');
     return {key,title,group,session:x.url,stamp:'',idx,kind:x.kind,files,tasks,env,size,origin:x.credit,
-      subtitle:summary.join(' · '),forceUrl:x.forceUrl,
+      subtitle:summary.join(' · '),forceUrl:x.forceUrl,trial:x.trial,
       search:[title,group,type,keyfile,...obj,spec.label].join(' ').toLowerCase()};
   }
   async function load(key,signal,groupId){
@@ -4603,7 +4961,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     try{
       if(!c.src){
         const handler=row.ddKind?DDBotData:row.kind==='cloud'?AdaptiData:row.kind==='image'?Research.imageSource:sourceOf(row.key);
-        const src=await handler.open({...row.files[0],signal});
+        const src=await handler.open({...row.files[0],signal,sequence:row.files});
         if(signal.aborted){src.close();return}
         c.src=src;
       }
@@ -4633,7 +4991,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       c.last=sec??c.src.duration*target;
       if(!c.drag&&c.want==null)clock.textContent=(c.fraction?time(c.last)+' / ':'')+time(c.src.duration);
       if(row.kind==='cloud'){
-        clock.textContent=(c.last+1)+' / '+c.src.duration+' F';
+        clock.textContent=c.src.label?.(target)??((c.last+1)+' / '+c.src.duration+' F');
         media.setAttribute('aria-label',row.title+(row.ddKind?'、3D軌道':'、3D点群')+'。左右キーで移動、Enterで詳細');
       }else if(row.kind==='image'){
         clock.textContent=row.ddKind==='task'?'3D':row.ddKind==='terrain'?'3D・高さ':row.files.length>1?'RGB-D':'写真';
@@ -4695,8 +5053,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       indicate(){
         track.hidden=false;
         track.firstElementChild.style.width=(100*c.fraction)+'%';
-        if(c.src){clock.hidden=false;clock.textContent=row.kind==='cloud'?
-          (1+Math.round((c.src.duration-1)*c.fraction))+' / '+c.src.duration+' F':time(c.src.duration*c.fraction)+' / '+time(c.src.duration)}
+        if(c.src){clock.hidden=false;clock.textContent=c.src.label?.(c.fraction)??(row.kind==='cloud'?
+          (1+Math.round((c.src.duration-1)*c.fraction))+' / '+c.src.duration+' F':time(c.src.duration*c.fraction)+' / '+time(c.src.duration))}
       },
       stop(){
         if(c.job)c.job.abort();
@@ -4817,7 +5175,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     $('#description').textContent=spec.description||Labels.describe[key]||'';
     if(Labels.describe[key])$('#description').textContent+=' 「映像判定」は抜き出した画像に基づく推定で、区間の境界は目安です。「画面変化」は主映像の再生中に静止と動きを判定し、再読み込みで消えます。';
     if(key==='adapti'&&activeFamily!=='demo'){
-      $('#description').textContent='公開された粒子座標を操作ごとに表示します。試行番号は配布元に合わせて0から始まります。詳細画面では点群をドラッグで回転できます。';
+      $('#description').textContent='1枚が1試行です。開くと3D点群とロボットの操作を並べて、記録された順に連続再生できます。操作番号で途中から再生できます。';
     }
     $('#extras').replaceChildren();
     extraLink(spec.datasetUrl,'配布データ');extraLink(spec.licenseUrl,'ライセンス');
@@ -4852,7 +5210,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       if(ctrl.signal.aborted)return;
       rows=all;
       if(!all.length){status(spec.publicStatus||'表示できる資料がありません。');return}
-      options(group,all[0].kind==='cloud'&&!all[0].ddKind?'全操作':spec.group,all.map(o=>o.group),state?.group);
+      options(group,all[0].kind==='cloud'&&!all[0].ddKind?'すべての操作数':spec.group,all.map(o=>o.group),state?.group);
       evidenceOptions(state?.basis,state?.work);
       options(env,grouped?'すべての材質':'すべての環境',all.flatMap(o=>o.env),state?.env);
       group.hidden=group.options.length<=2;
@@ -4860,6 +5218,9 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       filter(state?.page||0);
       if(grouped){
         const selected=rows.find(r=>r.slug===location.hash.split('/')[2]);
+        if(selected)detail({row:selected,fraction:0});
+      }else if(key==='adapti'&&activeFamily!=='demo'){
+        const selected=rows.find(r=>r.trial===location.hash.split('/')[2]);
         if(selected)detail({row:selected,fraction:0});
       }
     }catch(err){
@@ -4874,7 +5235,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     try{
       closeView=c.row.ddKind==='task'?DDBotTasks.show(c.row,rows,problem):
         c.row.ddKind?DDBotData.show(c.row,c.fraction,{problem}):
-        c.row.kind==='cloud'?AdaptiData.show(c.row,c.fraction,{problem}):
+        c.row.kind==='cloud'?AdaptiPlayer.show(c.row,c.fraction,{problem}):
         c.row.kind==='image'?Research.showPhoto(c.row,{problem}):
         window.Detail.open(c.row,c.fraction,{sourceOf,problem,time,jump:c.jump});
     }catch(err){$('#viewer').textContent=problem(err)}
