@@ -3324,7 +3324,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     cloth:['布',476828964,'布の操作'],
     rope:['ロープ',868133700,'ロープの操作']
   };
-  const groups=[{id:'demo',label:'公式デモ'},...Object.entries(sets).map(([id,v])=>({id,label:v[0]+'の3D点群'}))];
+  const groups=[...Object.entries(sets).map(([id,v])=>({id,label:v[0]+'の3D点群'})),{id:'demo',label:'公式デモ'}];
   const check=ok=>{if(!ok)throw Error('配布ファイルの構造を確認できません。')};
   const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
   async function load(signal,id){
