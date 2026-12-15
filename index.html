@@ -115,6 +115,76 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 .scoopLines output{text-align:right}.scoopLine{position:relative;background:#1b2b39;cursor:crosshair;overflow:hidden}
 #viewer .scoopLine canvas{height:49px;width:100%;object-fit:fill}
 .scoopLine i{position:absolute;top:0;bottom:0;width:1px;background:#f8fbff;pointer-events:none}
+/* DDBot: one card per material/task, only the small measured point cloud in the grid. */
+#grid.ddTasks{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:30px}
+.ddTasks article{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:stretch;overflow:hidden;border:1px solid var(--edge);border-radius:12px;background:white;cursor:pointer}
+.ddTasks article:hover,.ddTasks article:focus-within{border-color:#94aabb;box-shadow:0 3px 14px #20344a0d}
+.ddTasks .media{width:100%;height:100%;aspect-ratio:16/9;min-height:132px;border-radius:0;cursor:pointer}
+.ddTasks .media canvas{position:absolute;inset:0;background-color:#101b26}
+.ddTasks .clock{left:8px;right:auto;top:7px;bottom:auto;font-size:10px;color:#c0d8e7;background:#101b2699}
+.ddInfo{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:14px 14px 14px 18px;gap:12px}
+.ddInfo .caption{padding:0;align-items:start}.ddInfo h2{font-size:18px}.ddInfo .caption p{white-space:normal}
+.ddInfo .expand{height:25px;width:25px}.ddInfo .labels{margin:0;gap:5px}
+.ddInfo .labels span{font-size:11.5px;border-radius:5px;padding:4px 7px;background:#f0f4f7;color:#3e5665}
+#detail.ddCompare{width:min(96vw,1390px)}
+#detail.ddCompare .bar{padding-block:11px}
+.ddCompare #views{gap:12px;padding-bottom:10px}
+.ddCompare #views select{height:34px;font-size:14px;font-weight:600}
+.ddSwitch{display:flex;gap:4px}.ddCompare #views .ddSwitch button{min-width:55px}
+.ddGuide{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;background:#f5f8fa;color:#445c6c;padding:6px 19px}
+.ddTogether{padding:5px 10px;background:#ffbe37;color:#172531;border-radius:6px;font-weight:650}
+.ddTogether:hover{background:#ffca60}
+.ddBoard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px;background:#e6edf2}
+.ddBoard.ddZoom{grid-template-columns:minmax(0,1fr)}
+.ddPane{min-width:0;color:#dce8f0;background:#101b26;border-radius:10px;overflow:hidden}
+.ddWide{grid-column:1/-1}
+.ddHead,.ddTools,.ddOptions,.ddSelect,.ddMovieStatus{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ddHead{padding:9px 12px;gap:9px;min-height:47px;background:#1b2c3b}
+.ddHead h3{margin:0;font-size:15px;color:white;font-weight:650;letter-spacing:.015em}
+.ddHead a,.ddHead button,.ddOptions button,.ddReference .ddContent>button,.ddMovieStatus button{color:#c6dbe7;font-size:12px}
+.ddHead a{margin-left:auto;white-space:nowrap;font-weight:500}
+.ddOptions{padding:7px 12px 0}
+.ddOptions:empty,.ddTools:empty,.ddSelect:empty{display:none}
+.ddHead button,.ddOptions button,.ddReference .ddContent>button,.ddMovieStatus button{background:#24394a;border:1px solid #39556c;border-radius:5px;line-height:1.2;padding:5px 8px}
+.ddHead button:hover,.ddOptions button:hover,.ddMovieStatus button:hover,.ddReference .ddContent>button:hover{background:#34526a}
+.ddPane button[aria-pressed=true]:not(.play){background:#f6f9fb;color:#193346;border-color:#f6f9fb;font-weight:600}
+.ddSelect{min-width:0}
+.ddSelect select{max-width:100%;height:29px;font-size:12px;color:#e9f2fa;background:#283e50;border-color:#465e71;padding-inline:8px;min-width:0}
+.ddSelect select:focus{outline-color:#86c5ff}
+#viewer .ddContent canvas,#viewer .ddContent video{width:100%;height:clamp(155px,calc(47vh - 213px),308px);object-fit:contain}
+#viewer .ddContent video{background:#0c151e}
+#viewer .ddZoom .ddContent :is(canvas,video){height:clamp(250px,57vh,740px)}
+.ddContent .timing{display:flex;align-items:center;gap:4px 12px;padding:7px 12px 9px;flex-wrap:wrap;font-size:11.5px;line-height:1.45}
+.ddContent .timing small{color:#9cb2c2;font-size:11px;margin-left:auto}
+.ddContent .timing button{font-size:12px;color:#90dbff;text-decoration:underline;text-underline-offset:3px}
+.ddContent .transport{padding:5px 12px 0;gap:8px}.ddContent .transport button{height:28px}
+.ddContent .transport output{font-size:12px}.ddContent .transport .play{min-width:68px}
+.ddMovieStatus{min-height:clamp(178px,25vh,308px);justify-content:center;font-size:13px;padding:12px}
+.ddReference .ddContent>button{margin:2px 12px 14px}
+@media(max-width:1150px){
+  .ddTasks .ddInfo{gap:8px;padding:10px}.ddTasks .ddInfo h2{font-size:16px}.ddInfo .labels span{font-size:11px;padding:4px 5px}
+  .ddHead{gap:6px}.ddHead h3{font-size:14px}.ddOptions button,.ddHead button{padding:5px 7px}
+  .ddSim .ddSelect,.ddReal .ddSelect{order:4;flex-basis:100%}.ddSim select,.ddReal select{width:100%}
+}
+@media(max-width:890px){
+  #grid.ddTasks{grid-template-columns:1fr;gap:10px}
+  .ddBoard{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
+  .ddGuide{padding:7px 12px}.ddHead{padding:7px 10px}
+  #viewer .ddContent canvas,#viewer .ddContent video{height:min(53vw,34vh)}
+  .ddOptions{padding:7px 10px 0}.ddOptions button,.ddHead button,.ddHead a{font-size:11px}
+  .ddContent .timing{padding:7px 10px}
+}
+@media(max-width:520px){
+  .ddTasks article{grid-template-columns:39% minmax(0,1fr)}
+  .ddTasks .media{min-height:124px}.ddTasks .ddInfo{gap:7px;padding:10px}
+  .ddInfo .caption p{font-size:12px}.ddInfo .expand{width:20px;height:21px}
+  .ddInfo .labels{gap:4px}.ddInfo .labels span{font-size:10px}
+  .ddCompare #views{gap:6px}.ddCompare #views .ddSwitch button{min-width:35px}
+  .ddCompare #views a{font-size:11px}.ddCompare #views select{font-size:13px}
+  .ddHead .ddTools{order:3}.ddHead h3{font-size:13px}.ddHead{gap:5px;min-height:41px}
+  .ddOptions{gap:4px}.ddOptions button{font-size:11px;padding:5px}
+  .ddContent .transport input{flex-basis:100%}.ddContent .timing small{margin-left:0}
+}
 .scoopCursor input{flex:1;accent-color:var(--amber);min-width:70px}.scoopCursor output{width:112px}
 @media(max-width:740px){
   .scoop{padding:9px 10px 14px}.scoopImages.pair,.scoopLines{grid-template-columns:1fr}
@@ -159,6 +229,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 <select id="group" aria-label="絞り込み"></select>
 <select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="old">古い順</option><option value="size">容量の小さい順</option></select>
 <button id="resetFilters">条件を解除</button>
+</div>
 </div>
 <div class="catalogNote"><span id="description"></span><span id="extras"></span></div>
 <div id="status" role="status" hidden></div>
@@ -2764,6 +2835,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       path.includes('-demo-')?'デモあり':'シミュレーション';
     return {
       title:material+' · '+label+' · '+variant, kind:'mp4', size,
+      ddVideo:{path,task,material,seed,camera,file},
       url:'https://media.githubusercontent.com/media/'+owner+'/main/archive/render_outputs/'+path,
       credit:ddCredit, tags:[material,label,camera?'実験映像':'計算結果'], env:[camera?'実機':'シミュレーション']
     };
@@ -3220,7 +3292,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
         if(photo)files.push({...photo,name:photo.url.split('/').pop(),link:photo.url,ddKind:'photo'});
         const fullIndex=sys?4+Number(id):id==='0_multi_skill'?3:Number(id);
         files.push(file(stem+'.ply',fullSizes[slug][fullIndex],'dense'));
-        terrain.push({ddKind:'terrain',group,title:material+' · '+group+' · 目標地形',
+        terrain.push({ddKind:'terrain',group,slug,material,sys,id,title:material+' · '+group+' · 目標地形',
           files,env:['実機',material],tasks:[sys?'物性同定':'目標地形'],
           subtitle:'3D点群 1,600点 · 高さ 40×40'+(photo?' · 写真':'')});
       }
@@ -3240,20 +3312,20 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   for(let task=0;task<3;task++)for(let seed=0;seed<5;seed++){
     const path='results/trajectory-optimization/soil/d5e6-task-'+task+'-ls-demo-lr0.004/seed-'+seed+'/final_trajectory.npy';
     const group='課題 '+task;
-    tracks.push({ddKind:'track',group,title:'土 · '+group+' · 初期値 '+seed,
+    tracks.push({ddKind:'track',group,seed,title:'土 · '+group+' · 初期値 '+seed,
       files:[file(path,7328,'track')],env:['シミュレーション','土'],tasks:['軌道最適化'],
       subtitle:'最適化後の並進指令 · 3.00 秒'});
   }
   Object.assign(spec,{
-    groups:[{id:'media',label:'映像・写真'},{id:'terrain',label:'3D点群・高さマップ'},{id:'tracks',label:'ロボットの指令軌道'}],
-    load:(_signal,id)=>id==='terrain'?terrain:id==='tracks'?tracks:spec.items,
+    groups:[{id:'tasks',label:'課題別に見る'},{id:'media',label:'映像・写真'},{id:'terrain',label:'3D点群・高さマップ'},{id:'tracks',label:'ロボットの指令軌道'}],
+    load:(_signal,id)=>id==='tasks'?DDBotTasks.collect(terrain,tracks,spec.items):id==='terrain'?terrain:id==='tracks'?tracks:spec.items,
     description:'「3D点群・高さマップ」で土と砂の目標地形を、「ロボットの指令軌道」で物性同定や掘削の操作を確認できます。課題番号と材質で対応を確認してください。映像との時刻同期はありません。'
   });
   function record(x,idx){
     const {files,ddKind}=x;
     return {...x,key:'ddbot',idx,kind:ddKind==='track'?'cloud':'image',
       size:files[0].size,origin,stamp:'',session:files[0].url,
-      search:[x.title,x.subtitle,...files.map(f=>f.name),spec.label].join(' ').toLowerCase()};
+      search:[x.title,x.subtitle,x.keywords||'',...files.map(f=>f.name),spec.label].join(' ').toLowerCase()};
   }
 
   function check(ok){
@@ -3441,8 +3513,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     },close(){}};
   }
 
-  function show(row,initial,{problem}){
-    const get=s=>document.querySelector(s),root=get('#viewer'),views=get('#views');
+  function show(row,initial,{problem,panel}){
+    const get=s=>document.querySelector(s),root=panel?.body||get('#viewer'),views=panel?.controls||get('#views');
     const track=row.ddKind==='track';
     root.innerHTML='<canvas hidden tabindex="0"></canvas><div class="transport" hidden><button class="play">▶ 再生</button><button class="nudge">−1</button><input type="range" aria-label="指令の時刻" min="0" step="1"><button class="nudge">+1</button><output></output></div><div class="timing"></div>';
     const [canvas,transport,note]=root.children,[play,back,slider,next,clock]=transport.children;
@@ -3458,6 +3530,11 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       common=!common;palette.setAttribute('aria-pressed',String(common));model?.setCommon(common);draw();
     });
     const reset=button('視点を戻す',()=>{model?.reset();draw()});
+    if(panel){
+      for(const b of tabs)if(b.textContent.startsWith('高密度'))b.textContent=b.textContent.replace('高密度点群','高密度');
+      if(palette){palette.textContent='色範囲を固定';palette.title='全地形を共通の色範囲（20〜140 mm）で表示'}
+      if(!track)panel.tools.append(palette,reset);
+    }
     if(track)for(const [axis,label] of [['XY','真上から'],['XZ','横から']]){
       button(label,()=>{model?.reset(axis);draw()});
     }
@@ -3515,8 +3592,11 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       const file=row.files[i];mode=file.ddKind;model=null;
       const photo=mode==='photo',map=mode==='height';
       canvas.hidden=true;note.textContent='読み込み中…';
-      get('#filename').textContent=file.name;get('#fileLink').href=file.link;
-      get('#filesize').textContent=origin+' · '+(file.size>=1e6?(file.size/1e6).toFixed(1)+' MB':(file.size/1000).toFixed(1)+' kB');
+      if(panel){panel.source.href=file.link;panel.source.title=file.name}
+      else{
+        get('#filename').textContent=file.name;get('#fileLink').href=file.link;
+        get('#filesize').textContent=origin+' · '+(file.size>=1e6?(file.size/1e6).toFixed(1)+' MB':(file.size/1000).toFixed(1)+' kB');
+      }
       tabs.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
       if(palette){palette.hidden=photo;palette.setAttribute('aria-pressed',String(common))}
       reset.hidden=map||photo;
@@ -3534,17 +3614,296 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
             slider.max=model.frames-1;transport.hidden=false;
             document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
             note.textContent='0.01秒ごとの並進指令を始点から積算しています。回転と作業範囲の制約を含めていないため、実際の到達位置とは異なる場合があります。ドラッグで回転できます。';
-          }else note.textContent=map?mapNote:'実測した目標地形 · '+(model.values.length/3).toLocaleString('ja-JP')+'点'+
+          }else note.textContent=map?mapNote:(row.sys?'物性同定用の実測地形':'実測した目標地形')+' · '+(model.values.length/3).toLocaleString('ja-JP')+'点'+
             (mode==='dense'?'（位置合わせ済み）':'（縮約版）')+'。色は高さを示します。ドラッグで回転できます。';
           draw();
+        }
+        if(panel&&!photo&&!map){
+          note.textContent=track?'並進指令を積算した相対位置です。回転や実際の到達位置は含みません。':
+            (model.values.length/3).toLocaleString('ja-JP')+'点　色は高さ（mm）を示します。ドラッグで回転。';
         }
         canvas.hidden=false;
       }catch(e){if(!signal.aborted)note.textContent=problem(e)}
     }
+    if(panel)panel.pause=pause;
     select(0);
-    return ()=>{pause();cancelAnimationFrame(previewFrame);ctrl?.abort();root.replaceChildren();views.replaceChildren()};
+    return ()=>{pause();cancelAnimationFrame(previewFrame);ctrl?.abort();root.replaceChildren();views.replaceChildren();if(panel)panel.tools.replaceChildren()};
   }
   window.DDBotData={record,open,show};
+})();
+
+</script>
+<script>
+// Group by material and task, keeping optimisation methods and seeds distinct.
+// No video is requested when the task list is displayed.
+(() => {
+  'use strict';
+  const get=s=>document.querySelector(s);
+  function el(tag,cls='',text=''){
+    const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
+  }
+  function button(text,click,cls=''){
+    const b=el('button',cls,text);b.type='button';b.onclick=click;return b;
+  }
+  function choice(label,entries){
+    const s=el('select');s.setAttribute('aria-label',label);
+    for(const [id,name] of entries)s.add(new Option(name,id));
+    return s;
+  }
+  function describe(item){
+    const {seed,camera,path,file}=item.ddVideo;
+    const condition=path.slice(0,path.lastIndexOf('/'));
+    const method=seed!==undefined?'軌道最適化 · 初期値 '+seed:
+      path.startsWith('sysid/')?'物性同定（番号不明）':
+      (path.includes('-hm-')?'高さマップ':'点群')+(path.includes('-demo-')?' · 手本あり':' · 手本なし');
+    return {...item,condition,seed,method,name:camera?file+' · '+method:method};
+  }
+  function collect(terrain,tracks,items){
+    const videos=items.filter(v=>v.ddVideo).map(describe);
+    const result=terrain.map(target=>{
+      const {material,sys,group,id}=target,multi=id==='0_multi_skill';
+      const code=sys?'si'+id:multi?'mt0':id;
+      const slug=target.slug+'-'+code;
+      const taskTracks=tracks.filter(x=>x.group===group&&x.env.includes(material));
+      // sysid is labelled by material only. Never treat it as a numbered trial.
+      const matching=videos.filter(v=>v.ddVideo.material===material&&v.ddVideo.task===id&&!sys);
+      const reference=sys?videos.find(v=>v.ddVideo.material===material&&v.ddVideo.path.startsWith('sysid/')):null;
+      const sim=matching.filter(v=>!v.ddVideo.camera);
+      const real=matching.filter(v=>v.ddVideo.camera);
+      const label=sys?(id==='0'?'推定用':'検証用'):multi?'複合課題':'掘削';
+      const title=material+' · '+group;
+      const subtitle=sys?'実測地形と'+label+'の指令軌道':multi?'目標写真・3D点群・高さマップ':'目標地形と掘削結果';
+      const stats=[['指令軌道',taskTracks.length],['シミュレーション',sim.length],['実機映像',real.length]].filter(([,n])=>n);
+      return {ddKind:'task',target,slug,code,material,sys,multi,group,files:target.files,
+        tracks:taskTracks,sim,real,reference,title,subtitle,stats,
+        tasks:[sys?'物性同定':label],env:[material],
+        keywords:[...matching.map(x=>x.name),...taskTracks.map(x=>x.title),slug,
+          ...stats.map(x=>x[0]),'3D点群 高さマップ',multi?'MT0':sys?label:'T'+id].join(' ')};
+    });
+    const order=['0','1','2','mt0','si0','si1'];
+    return result.sort((a,b)=>order.indexOf(a.code)-order.indexOf(b.code)||Number(a.material==='砂')-Number(b.material==='砂'));
+  }
+  function card(row,node,open){
+    const caption=node.querySelector('.caption'),labels=node.querySelector('.labels');
+    const expand=node.querySelector('.expand');
+    expand.setAttribute('aria-label',row.title+'を開く');
+    node.dataset.task=row.slug;
+    const countList=row.stats.map(([label,n])=>el('span','',label+' '+n));
+    if(row.reference)countList.push(el('span','','参考映像 1'));
+    if(row.multi)countList.push(el('span','','地形のみ'));
+    labels.replaceChildren(...countList);
+    const side=el('div','ddInfo');side.append(caption,labels);
+    side.onclick=e=>{if(!e.target.closest('button'))open()};
+    node.append(side);
+  }
+
+  function show(initial,rows,problem){
+    const dialog=get('#detail'),root=get('#viewer'),nav=get('#views'),foot=dialog.querySelector('.file');
+    const address=location.hash.split('/').slice(0,2).join('/');
+    let current,inside='',disposers=[],panels=[],zoomed;
+    const life=new AbortController();
+    const body=el('div','ddBoard'),line=el('div','ddGuide');
+    // The start times of separate recordings are unknown. This control only
+    // starts both clips from their own first frame, never warps either clock.
+    const both=button('2本を先頭から再生',async()=>{
+      const clips=[...body.querySelectorAll('video')];
+      if(clips.length!==2)return;
+      if(clips.some(v=>!v.paused)){clips.forEach(v=>v.pause());return}
+      const playing=await Promise.allSettled(clips.map(v=>{v.currentTime=0;return v.play()}));
+      if(playing.some(r=>r.status==='rejected')&&clips.every(v=>body.contains(v))){
+        clips.forEach(v=>v.pause());
+        updatePlay();both.textContent='各映像の再生ボタンを使用してください';both.disabled=true;
+      }
+    },'ddTogether');
+    function updatePlay(){
+      const clips=[...body.querySelectorAll('video')];
+      both.hidden=!!zoomed||clips.length!==2;
+      both.disabled=clips.some(v=>v.readyState<2);
+      both.textContent=clips.some(v=>!v.paused)?'2本を一時停止':'2本を先頭から再生';
+    }
+    const byCode=new Map(rows.map(r=>[r.code,r.group]));
+    const task=choice('比較する課題',[...byCode]);
+    const materials=['土','砂'].map(m=>button(m,()=>jump(current.code,m)));
+    const holder=el('div','ddSwitch');holder.append(...materials);
+    task.onchange=()=>jump(task.value,current.material);
+    const source=el('a','','DDBot 公開元 ↗');
+    source.href=LabSets.ddbot.url;source.target='_blank';source.rel='noopener noreferrer';
+    nav.replaceChildren(task,holder,source);
+    root.replaceChildren(line,body);dialog.classList.add('ddCompare');foot.hidden=true;
+    function pause(){
+      for(const p of panels)p.pause?.();
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal:life.signal});
+    dialog.querySelector('.meter').addEventListener('click',pause,{signal:life.signal});
+    function clear(){
+      pause();
+      for(const fn of disposers)fn();
+      panels=[];disposers=[];zoomed=null;
+      body.replaceChildren();body.className='ddBoard';
+    }
+    function zoom(p){
+      zoomed=zoomed===p?null:p;
+      for(const panel of panels){
+        panel.node.hidden=!!zoomed&&panel!==zoomed;
+        panel.expand.textContent=panel===zoomed?'一覧に戻す':'拡大';
+        if(panel.node.hidden)panel.pause?.();
+      }
+      body.classList.toggle('ddZoom',!!zoomed);dialog.scrollTop=0;
+      updatePlay();
+    }
+    function panel(title,kind){
+      const node=el('section','ddPane dd'+kind),heading=el('div','ddHead');
+      const controls=el('div','ddOptions'),tools=el('div','ddTools'),main=el('div','ddContent');
+      const source=el('a','','元データ ↗');source.target='_blank';source.rel='noopener noreferrer';
+      const select=el('div','ddSelect'),expand=button('拡大',()=>zoom(p),'ddExpand');
+      const p={node,controls,tools,body:main,source,expand,select};
+      heading.append(el('h3','',title),select,tools,source,expand);
+      node.setAttribute('aria-label',title);node.append(heading,controls,main);
+      body.append(node);panels.push(p);return p;
+    }
+
+    // DDBot clips in this catalog are all under 2 MB. Use the existing quota
+    // and byte cache, then give the independent native controls a local Blob.
+    function player(p,clips,changed){
+      let ctrl,video,src;
+      const picker=choice(p.node.getAttribute('aria-label')+'を選択',clips.map((c,i)=>[i,c.name]));
+      const status=el('div','ddMovieStatus');
+      const screen=el('div','ddScreen'),note=el('div','timing');
+      p.body.append(screen,note);
+      p.select.append(picker);
+      p.pause=()=>video?.pause();
+      function discard(){
+        ctrl?.abort();
+        if(video){video.pause();video.removeAttribute('src');video.load();video.remove();video=null}
+        if(src){URL.revokeObjectURL(src);src=null}
+        updatePlay();
+      }
+      disposers.push(discard);
+      async function load(clip){
+        discard();ctrl=new AbortController();const {signal}=ctrl;
+        status.textContent='映像を読み込み中…';screen.replaceChildren(status);
+        function fail(msg){
+          if(signal.aborted)return;
+          status.replaceChildren(el('span','',msg),button('再試行',()=>load(clip)));
+          screen.replaceChildren(status);
+        }
+        try{
+          const bytes=await readBytes(clip.url,0,clip.size,signal);signal.throwIfAborted();
+          src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+          video=el('video');video.controls=true;video.muted=true;video.playsInline=true;
+          video.setAttribute('aria-label',p.node.getAttribute('aria-label')+' '+clip.name);
+          video.onerror=()=>fail('映像を再生できません。');
+          for(const event of ['loadeddata','play','pause','ended'])video.addEventListener(event,updatePlay,{signal});
+          video.src=src;screen.replaceChildren(video);
+        }catch(err){fail(problem(err))}
+      }
+      function choose(i){
+        picker.selectedIndex=i;const clip=clips[i];
+        p.source.href=clip.url;p.source.title=clip.ddVideo.path;
+        const size=Catalog.sizeText(clip.size);
+        note.textContent=clip.ddVideo.file+'.mp4　'+size;
+        if(Traffic.manual){
+          discard();status.replaceChildren(button('映像を読み込む（'+size+'）',()=>load(clip)));
+          screen.replaceChildren(status);
+        }else load(clip);
+      }
+      picker.onchange=()=>{choose(picker.selectedIndex);changed()};
+      return {choose,get selected(){return clips[picker.selectedIndex]},note};
+    }
+    function jump(code,material){
+      const row=rows.find(r=>r.code===code&&r.material===material);
+      if(!row||row===current)return;
+      clear();current=row;
+      inside='#ddbot/tasks/'+row.slug;
+      history.replaceState(null,'',inside);
+      get('#detailTitle').textContent=row.title;
+      get('#detailMeta').textContent='DDBot　'+row.subtitle;
+      task.value=code;
+      materials.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===material)));
+      dialog.scrollTop=0;
+      const terrain=panel(row.sys?'操作後の実測地形':'目標地形','Terrain');
+      disposers.push(DDBotData.show(row.target,0,{problem,panel:terrain}));
+      if(!row.tracks.length)terrain.node.classList.add('ddWide');
+      if(row.multi){
+        terrain.expand.hidden=true;
+        body.classList.add('ddZoom');
+        line.textContent='複合課題 MT0 は課題 0 と別の目標です。写真と3Dデータを切り替えて、作りたい形を確認できます。';
+        return;
+      }
+      let trajectory,changeTrack,sim,real;
+      if(row.tracks.length){
+        const track=panel('指令軌道','Track');
+        if(!row.sys){
+          trajectory=choice('軌道の初期値',row.tracks.map(t=>[t.seed,'初期値 '+t.seed]));
+          track.select.append(trajectory);
+        }
+        let stop;
+        changeTrack=i=>{
+          stop?.();if(trajectory)trajectory.selectedIndex=i;
+          stop=DDBotData.show(row.tracks[i],0,{problem,panel:track});
+        };
+        changeTrack(0);disposers.push(()=>stop?.());
+      }
+      if(row.sys){
+        line.textContent=(row.target.id==='0'?'物性を推定するための実験です。':'推定した物性を別の動作で検証する実験です。')+'土と砂で同じ指令軌道を使います。';
+        if(row.reference){
+          const ref=panel('参考映像','Reference');
+          ref.node.classList.add('ddWide');
+          ref.source.href=row.reference.url;ref.expand.hidden=true;
+          const showRef=button('物性同定の映像を見る',()=>{
+            showRef.remove();ref.expand.hidden=false;
+            const view=player(ref,[row.reference],()=>{});view.choose(0);
+          });
+          ref.body.append(el('p','timing','同じ材質の映像です。物性同定 0・1 のどちらに対応するかは確認できません。'),showRef);
+        }
+        return;
+      }
+      line.replaceChildren(el('span','',(row.tracks.length?'初期値は軌道最適化の乱数シードです。':'この課題の指令軌道は掲載されていません。')+'2本の映像は撮影時刻が同期していません。'),both);
+      updatePlay();
+      const sims=panel('シミュレーション','Sim'),reals=panel('実機映像','Real');
+      const match=(a,b)=>a.condition===b.condition;
+      function annotate(){
+        const s=sim.selected,r=real.selected;
+        const seed=s.seed!==undefined;
+        const same=match(s,r);
+        const info=(view,clip,msg)=>{
+          view.note.replaceChildren(el('span','',msg),el('small','',clip.ddVideo.file+'.mp4 · '+Catalog.sizeText(clip.size)));
+        };
+        info(sim,s,seed?(Number(s.seed)===trajectory?.selectedIndex?'指令軌道と同じ初期値':'表示中の軌道とは初期値が異なります'):
+          (trajectory?'表示中の軌道とは別の手法で動作を最適化':'動作のパラメータを最適化'));
+        info(real,r,same?'計算映像と同じ最適化条件（試行の一致は未確認）':'表示中の計算映像とは別の条件');
+        for(const [view,options,found,label] of [
+          [sim,row.sim,row.sim.find(v=>match(v,r)),'実機と同じ条件にする'],
+          [real,row.real,row.real.find(v=>match(v,s)),'計算と同じ条件にする']
+        ]){
+          if(!same&&found)view.note.append(button(label,()=>{view.choose(options.indexOf(found));annotate()}));
+        }
+        const forSeed=trajectory&&row.sim.find(v=>Number(v.seed)===trajectory.selectedIndex);
+        if(forSeed&&s!==forSeed)sim.note.append(button('軌道と同じ初期値にする',()=>{sim.choose(row.sim.indexOf(forSeed));annotate()}));
+      }
+      sim=player(sims,row.sim,()=>{
+        if(sim.selected.seed!==undefined)changeTrack(Number(sim.selected.seed));
+        annotate();
+      });
+      real=player(reals,row.real,annotate);
+      if(trajectory)trajectory.onchange=()=>{
+        changeTrack(trajectory.selectedIndex);
+        const i=row.sim.findIndex(v=>Number(v.seed)===trajectory.selectedIndex);
+        if(i>=0&&sim.selected.seed!==undefined)sim.choose(i);
+        annotate();
+      };
+      const first=row.sim.findIndex(v=>v.seed==='0');
+      sim.choose(Math.max(0,first));
+      real.choose(Math.max(0,row.real.findIndex(v=>match(v,sim.selected))));
+      annotate();
+    }
+    jump(initial.code,initial.material);
+    return ()=>{
+      life.abort();clear();dialog.classList.remove('ddCompare');foot.hidden=false;
+      if(location.hash===inside)history.replaceState(null,'',address);
+    };
+  }
+  window.DDBotTasks={collect,card,show};
 })();
 
 </script>
@@ -4277,8 +4636,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
         clock.textContent=(c.last+1)+' / '+c.src.duration+' F';
         media.setAttribute('aria-label',row.title+(row.ddKind?'、3D軌道':'、3D点群')+'。左右キーで移動、Enterで詳細');
       }else if(row.kind==='image'){
-        clock.textContent=row.ddKind==='terrain'?'3D・高さ':row.files.length>1?'RGB-D':'写真';
-        media.setAttribute('aria-label',row.title+'。画像を開く');
+        clock.textContent=row.ddKind==='task'?'3D':row.ddKind==='terrain'?'3D・高さ':row.files.length>1?'RGB-D':'写真';
+        media.setAttribute('aria-label',row.title+(row.ddKind==='task'?'の資料を比較':'。画像を開く'));
         // Load scalar metadata only for a visible thumbnail. Each range covers
         // 248 or 249 trials and is also reused by the detail view.
         if(row.key==='uiuc'){
@@ -4324,15 +4683,15 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     const jump=period?(period[0]+period[1])/2:null;
     node.querySelector('h2').textContent=row.title;
     node.querySelector('h2').title=row.title;
-    Labels.chips(row,node.querySelector('.labels'),work,env,filter,basis.value);
+    if(row.ddKind!=='task')Labels.chips(row,node.querySelector('.labels'),work,env,filter,basis.value);
     if(row.kind==='image')media.classList.add('photo');
     node.querySelector('p').textContent=row.subtitle;
     node.querySelector('.expand').onclick=()=>detail(c);
-    media.setAttribute('aria-label',row.title+'。左右キーで移動、Enterで詳細');
+    media.setAttribute('aria-label',row.title+(row.ddKind==='task'?'の資料を比較':'。左右キーで移動、Enterで詳細'));
     const c={row,jump,node,media,canvas,message,clock,src:null,want:0,fraction:0,visible:false,blocked:false,drag:false,
       // An MP4 keyframe can fall well outside a short labelled event.
       fine:period?.[3]==='visual'&&isVideo(row),
-      messageManual(){if(!canvas.classList.contains('ready'))message.textContent=row.kind==='image'?'クリックで画像を表示':'左右にドラッグして画像を表示'},
+      messageManual(){if(!canvas.classList.contains('ready'))message.textContent=row.ddKind==='task'?'クリックで課題を開く':row.kind==='image'?'クリックで画像を表示':'左右にドラッグして画像を表示'},
       indicate(){
         track.hidden=false;
         track.firstElementChild.style.width=(100*c.fraction)+'%';
@@ -4379,13 +4738,14 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       }
     };
     media.onclick=e=>{if(e.detail===0&&!dialog.open)detail(c)};
+    if(row.ddKind==='task')DDBotTasks.card(row,node,()=>detail(c));
     return c;
   }
   function render(){
     clearGrid();status('');
     const n=filtered.length, start=page*pageSize;
     $('#count').textContent=n===rows.length?n+' 件':n+' / '+rows.length+' 件';
-    $('#paging').hidden=!n;
+    $('#paging').hidden=!n||grid.classList.contains('ddTasks');
     if(!n){status('条件に一致する収録データがありません。','絞り込みを解除',resetFilters);return}
     cards=filtered.slice(start,start+pageSize).map(card);
     grid.append(...cards.map(c=>c.node));
@@ -4442,6 +4802,10 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     key=next;rows=[];filtered=[];
     const spec=sets[key];
     activeFamily=cat||spec.groups?.[0]?.id||'';
+    const grouped=key==='ddbot'&&activeFamily==='tasks';
+    grid.classList.toggle('ddTasks',grouped);
+    sort.hidden=grouped;
+    query.placeholder=grouped?'課題名・映像名で検索':'日時・ラベル・名前で検索';
     const cache=key+':'+activeFamily,state=choices.get(cache);
     document.title=spec.label+' | 作業データライブラリ';
     for(const b of $('#tabs').children)b.setAttribute('aria-current',String(b.dataset.key===key));
@@ -4457,15 +4821,20 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     }
     $('#extras').replaceChildren();
     extraLink(spec.datasetUrl,'配布データ');extraLink(spec.licenseUrl,'ライセンス');
-    $('#title').textContent=spec.title;
+    if(grouped){
+      $('#description').textContent='土と砂の課題を選ぶと、地形・指令軌道・シミュレーション・実機映像をまとめて確認できます。';
+      extraLink('#ddbot/media','映像・写真の一覧（SACを含む）');
+      $('#extras a').removeAttribute('target');
+    }
+    $('#title').textContent=grouped?'土と砂の掘削実験を課題別に比較':spec.title;
     $('#count').textContent='';
-    $('.help').hidden=key==='uiuc'||(key==='ddbot'&&activeFamily==='terrain');
+    $('.help').hidden=key==='uiuc'||grouped||(key==='ddbot'&&activeFamily==='terrain');
     query.value=state?.q||'';sort.value=state?.sort||'new';
     sort.options[0].textContent=spec.research?'標準順':'新しい順';
     sort.options[1].textContent=spec.research?'名前順':'古い順';
     sort.options[2].disabled=key==='uiuc'||(key==='adapti'&&activeFamily!=='demo')||(key==='ddbot'&&activeFamily!=='media');
     family.hidden=!spec.groups;family.replaceChildren();
-    family.setAttribute('aria-label',key==='adapti'?'デモ・素材を選択':key==='ddbot'?'映像・地形・軌道を選択':'物理系');
+    family.setAttribute('aria-label',key==='adapti'?'デモ・素材を選択':key==='ddbot'?'課題別・映像・地形・軌道を選択':'物理系');
     if(spec.groups){for(const g of spec.groups)family.add(new Option(g.label,g.id));family.value=activeFamily}
     options(work,'すべての作業',[]);options(env,'すべての環境',[]);options(group,spec.group,[]);
     group.hidden=false;basis.hidden=true;basis.replaceChildren();
@@ -4485,10 +4854,14 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       if(!all.length){status(spec.publicStatus||'表示できる資料がありません。');return}
       options(group,all[0].kind==='cloud'&&!all[0].ddKind?'全操作':spec.group,all.map(o=>o.group),state?.group);
       evidenceOptions(state?.basis,state?.work);
-      options(env,'すべての環境',all.flatMap(o=>o.env),state?.env);
+      options(env,grouped?'すべての材質':'すべての環境',all.flatMap(o=>o.env),state?.env);
       group.hidden=group.options.length<=2;
       controls.forEach(n=>n.disabled=false);
       filter(state?.page||0);
+      if(grouped){
+        const selected=rows.find(r=>r.slug===location.hash.split('/')[2]);
+        if(selected)detail({row:selected,fraction:0});
+      }
     }catch(err){
       if(!ctrl.signal.aborted)status(problem(err)+'\n一覧を読み込めませんでした。','再試行',()=>change(next,cat));
     }
@@ -4499,7 +4872,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     $('#detailTitle').textContent=c.row.title;
     $('#detailMeta').textContent=sets[c.row.key].label+' · '+c.row.subtitle;
     try{
-      closeView=c.row.ddKind?DDBotData.show(c.row,c.fraction,{problem}):
+      closeView=c.row.ddKind==='task'?DDBotTasks.show(c.row,rows,problem):
+        c.row.ddKind?DDBotData.show(c.row,c.fraction,{problem}):
         c.row.kind==='cloud'?AdaptiData.show(c.row,c.fraction,{problem}):
         c.row.kind==='image'?Research.showPhoto(c.row,{problem}):
         window.Detail.open(c.row,c.fraction,{sourceOf,problem,time,jump:c.jump});
