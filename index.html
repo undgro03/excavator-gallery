@@ -84,6 +84,45 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
 .stage[data-count="2"]:has(.elevation) .lens{aspect-ratio:1.12;max-height:40vh}
 @media(max-width:740px){.stage[data-count="2"]:has(.elevation){grid-template-columns:1fr}.stage[data-count="2"]:has(.elevation) .lens{aspect-ratio:1.55;max-height:32vh}}
 @media(max-width:740px){.heightPanel{gap:8px 14px;margin:9px 11px 2px}.mapModes button{height:27px;padding:0 9px}.mapModes{order:-2}.mapProbe{order:-1;font-size:11px}.mapScale{width:100%}.mapScale i{flex:1}}
+/* UIUC trial detail */
+.scoop{padding:12px 16px 15px;color:#e0edf6;font-size:13px;line-height:1.55}
+.scoopContext{margin-bottom:10px;font-weight:550}
+.scoopImages{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.scoopImages.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scoopPanel{position:relative;min-width:0;min-height:120px;display:grid;place-items:center;background:#0b1119;border-radius:7px;overflow:auto}
+.scoopPicture{position:relative;width:min(100%,96vh);aspect-ratio:16/9}
+#viewer .scoopPicture canvas{height:auto;width:100%;cursor:zoom-in}
+.scoopPanel.large{place-items:start;max-height:57vh;grid-template-columns:1280px}
+.scoopPanel.large .scoopPicture{width:1280px}
+#viewer .large .scoopPicture canvas{cursor:zoom-out}
+.scoopLabel{position:absolute;top:9px;left:9px;padding:4px 8px;background:#0b101be6;color:white;border-radius:4px;font-size:12px;pointer-events:none}
+.scoopMark{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;border:3px solid #ff5266;box-shadow:0 0 0 2px #fff,0 1px 6px #000,inset 0 0 0 1px #fff;pointer-events:none}
+.scoopMark:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:white;margin:5px;box-shadow:0 0 0 1px #bf1830}
+.scoopLegend,.scoopHint,.scoopSensor p{font-size:12px;color:#bbccdb}
+.scoopLegend,.depthKey,.scoopCursor{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.scoopLegend{margin:10px 0}.depthKey{gap:8px;color:#d8e5ed}.depthKey i{height:10px;width:92px;border-radius:3px}
+.depthKey button{border:1px solid #465765;border-radius:5px;padding:3px 8px}
+.depthKey button[aria-pressed=true]{background:#e1eff4;color:#162333;font-weight:600}
+.scoopFacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 6px;gap:2px;border-radius:8px;overflow:hidden}
+.scoopFacts>div{display:grid;gap:1px;padding:9px 14px;background:#1b2b39;color:#c2d1de;font-size:12px}
+.scoopFacts strong{font-size:17px;font-weight:600;color:#f2f6fa}
+.scoopFacts>div:last-child{background:#173739;color:#a4e4dc}.scoopFacts>div:last-child strong{color:#87f5da}
+.scoopChart{margin-top:12px;padding-top:10px;border-top:1px solid #334455}
+.scoopChart summary{color:#a9e5fa;cursor:pointer;width:fit-content;font-weight:600}
+.scoopSensor{margin:6px 0 3px}
+.scoopLines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px;margin:8px 0}
+.scoopLines>div{display:grid;grid-template-columns:34px minmax(0,1fr) 66px;align-items:center;font-size:12px;gap:5px}
+.scoopLines output{text-align:right}.scoopLine{position:relative;background:#1b2b39;cursor:crosshair;overflow:hidden}
+#viewer .scoopLine canvas{height:49px;width:100%;object-fit:fill}
+.scoopLine i{position:absolute;top:0;bottom:0;width:1px;background:#f8fbff;pointer-events:none}
+.scoopCursor input{flex:1;accent-color:var(--amber);min-width:70px}.scoopCursor output{width:112px}
+@media(max-width:740px){
+  .scoop{padding:9px 10px 14px}.scoopImages.pair,.scoopLines{grid-template-columns:1fr}
+  .scoopFacts{grid-template-columns:repeat(2,minmax(0,1fr))}.scoopFacts>div{padding:6px 10px}
+  .scoopFacts strong{font-size:15px}.scoopFacts>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  .scoopLegend,.scoopHint,.scoopSensor p,.scoopLabel{font-size:11px}.depthKey{width:100%}.depthKey i{flex:1;min-width:36px}
+  .scoopMark{scale:.8;transform-origin:top left}
+}
 
 </style>
 </head>
@@ -662,12 +701,15 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
     // the same elapsed seconds; slow cameras delay the group rather than drifting.
     function stream(from, signal) {
       let cursor=0, start=0, end=0, bytes, failure, finished=false, done=false;
-      let cutoff=from, lastTime=-1, pending=[];
+      // Use presentation order (including B-frames). At 10 fps the same picture
+      // must be held for several player ticks instead of advancing on every tick.
+      const display=times.slice().sort();
+      let head=0, cutoff=0, lastTime=-1, pending=[];
       for(const f of frames){if(f.time<=from)cursor=f.index;else break}
       const keys=new Set(frames.map(f=>f.index));
       const decoder=new VideoDecoder({
         output(f){
-          if(done||f.timestamp/1e6<cutoff-.045){f.close();return}
+          if(done||f.timestamp/1e6<cutoff){f.close();return}
           pending.push(f);
         },
         error(e){failure=e}
@@ -680,7 +722,9 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
       }
       decoder.configure(cfg);signal.addEventListener('abort',close,{once:true});
       async function step(t,canvas){
-        cutoff=t;
+        while(head+1<display.length&&display[head+1]<=t+1e-6)head++;
+        cutoff=display[head]-1e-6;
+        if(lastTime>=cutoff)return lastTime;
         const deadline=performance.now()+24000;
         let frame;
         try{
@@ -689,9 +733,9 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
             if(failure)throw failure;
             while(pending.length){
               frame?.close();frame=pending.shift();
-              if(frame.timestamp/1e6>=t-.045)break;
+              if(frame.timestamp/1e6>=cutoff)break;
             }
-            if((frame&&frame.timestamp/1e6>=t-.045)||finished)break;
+            if((frame&&frame.timestamp/1e6>=cutoff)||finished)break;
             if(performance.now()>deadline)throw new Error('映像の復号がタイムアウトしました。');
             if(cursor>=times.length){await decoder.flush();finished=true; continue}
             if(decoder.decodeQueueSize>=5){await new Promise(r=>setTimeout(r,4));continue}
@@ -710,6 +754,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
             cursor++;
           }
           if(frame){
+            last=null;
             if(canvas.width!==frame.displayWidth||canvas.height!==frame.displayHeight){
               canvas.width=frame.displayWidth;canvas.height=frame.displayHeight;
             }
@@ -2016,8 +2061,9 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
   function open(row,initial,{sourceOf,problem,time,jump}){
     const key=row.key, mp4=key==='video'||key==='fly'||row.kind==='mp4', root=$('#viewer'),tabs=$('#views');
     const life=new AbortController(),signal=life.signal;
-    const series=key==='fly'?window.JoystickPose:key==='motion'?window.MotionPose:key==='wika'?window.WikaPose:null;
     const first=row.files[0];
+    const action=key==='acwm'&&window.AcwmPose?.supports(first);
+    const series=action?window.AcwmPose:key==='fly'?window.JoystickPose:key==='motion'?window.MotionPose:key==='wika'?window.WikaPose:null;
     const labels=key==='wika'?[1,2,3,4,5].map(n=>'カメラ '+n):key==='motion'?['RGB 画像','高さマップ']:row.files.map(f=>f.view||'映像');
     let chosen=0, positions=labels.map((_,i)=>i), slots=[], duration=0, t=0, started=false;
     let runner,active=false,ext,extCtrl,showPose=!!series,lagTimer;
@@ -2026,7 +2072,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
     const controls=make('div','transport'),play=make('button','play','▶  再生'), slider=make('input'),out=make('output');
     const before=make('button','nudge','−1秒'),after=make('button','nudge','+1秒');
     const note=make('div','timing'), msg=make('div','notice');
-    slider.type='range';slider.min=0;slider.max=1;slider.step=.01;
+    slider.type='range';slider.min=0;slider.max=1;slider.step=action?.1:.01;
     slider.setAttribute('aria-label','全視点の表示時刻');
     slider.disabled=play.disabled=before.disabled=after.disabled=true;
     controls.append(play,before,slider,after,out);
@@ -2044,7 +2090,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
     function notice(s){msg.hidden=!s;msg.textContent=s||''}
     function position(v){
       t=cut(v,0,duration);slider.value=t;phase(t);
-      out.textContent=fmt(t)+' / '+time(duration);
+      out.textContent=fmt(t)+' / '+(action?fmt(duration):time(duration));
     }
     function halt(){
       watch?.reset();
@@ -2066,6 +2112,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
         extCtrl=new AbortController();
         ext=series.mount(instruments,{...(key==='fly'?row.control:first),signal:extCtrl.signal,duration,startStamp:row.stamp});
       }
+      if(action&&Number.isFinite(slots[0]?.actual))f=slots[0].actual/duration;
       return ext.update(cut(f,0,1),s);
     }
     function buttons(){
@@ -2081,7 +2128,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
         positions.forEach(i=>option(i,labels[i]));
       }
       if(series){
-        const b=make('button','showPose',key==='fly'?'レバー操作':key==='motion'?'3D 姿勢':'3D 姿勢・IMU');
+        const b=make('button','showPose',action?'3D 操作指令':key==='fly'?'レバー操作':key==='motion'?'3D 姿勢':'3D 姿勢・IMU');
         b.setAttribute('aria-pressed',String(showPose));
         b.onclick=()=>{
           showPose=!showPose;instruments.hidden=!showPose;buttons();
@@ -2095,6 +2142,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
       return Promise.resolve().then(()=>sensor(t/duration,s)).catch(err=>{if(!s.aborted)notice(problem(err))});
     }
     function mark(s,sec){
+      s.actual=sec;
       s.canvas.hidden=false;s.error.hidden=true;
       if(s.i===1)height?.refresh(s);
       s.stamp.textContent=Number.isFinite(sec)?fmt(Math.max(0,sec)):'';
@@ -2119,7 +2167,8 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
       link(row.files[Math.max(chosen,0)]||first);
       note.textContent=key==='wika'?'約1秒間隔のキーフレームを表示。各画像の右下は実際の取得時刻です。':
         key==='motion'?'収録は10 fps。再生時は0.5秒ごとに更新。'+(selection.includes(1)?'LiDARの高さマップは200×200の8ビット画像です。高さへの換算式は未確認です。強調はフレームごとに上下2%の画素を両端の色にまとめます。':'') :
-        key==='fly'?'各カメラの先頭を0秒に合わせます。画像右下は実際の時刻です。再生は映像のみです。':'映像を部分取得します。音声はありません。';
+        key==='fly'?'各カメラの先頭を0秒に合わせます。画像右下は実際の時刻です。再生は映像のみです。':
+        action?'3D表示は操作指令から求めた道具の相対運動です。砂や水の粒子座標は含みません。':'映像を部分取得します。音声はありません。';
       slots=selection.map(i=>{
         const file=row.files[i]||first, panel=make('div','lens'), canvas=make('canvas'), badge=make('span','lensname',labels[i]);
         const error=make('span','lensError','読み込み中…'),stamp=make('span','lensTime');
@@ -2185,7 +2234,7 @@ dialog{width:min(960px,96vw);max-width:none;max-height:94dvh;overflow:auto;borde
       if(s.aborted)return;
       if(!frames.some(Boolean))throw new Error('この時刻の画像を取得できません。時刻をずらしてください。');
       position(sec);
-      if(!streams||Math.abs(sec-(streams.lastReport??-10))>.095){
+      if(action||!streams||Math.abs(sec-(streams.lastReport??-10))>.095){
         if(streams)streams.lastReport=sec;
         const updating=updatePose(s);
         if(!streams)await updating;
@@ -2647,7 +2696,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     return Array.from({length:6700},(_,i)=>{
       const terrain=i%67+1, trial=Math.floor(i/67)+1;
       const id='terrain_'+terrain+'_sample_'+trial;
-      const root=scooping+'/resolve/main/';
+      const root=scooping+'/resolve/'+ScoopData.revision+'/';
       const name='地形 '+String(terrain).padStart(2,'0');
       return {
         title:name+' · 試行 '+String(trial).padStart(3,'0'),
@@ -2742,10 +2791,10 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       items:adaptive
     },
     uiuc:{
-      label:'UIUC Scooping', title:'すくい取り前の地形', provider:'University of Illinois Urbana-Champaign',
+      label:'UIUC Scooping', title:'すくい取り前の地形と採取結果', provider:'University of Illinois Urbana-Champaign',
       url:scooping, publicStatus:'6,700試行を公開', license:'CC BY 4.0',
       licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
-      description:'67種類の地形で各100回すくい取りを実施。各試行で操作前のRGB画像と16ビット深度画像を切り替えられます。配布元には力・トルクと操作条件、すくい取った体積も収録されています。',
+      description:'1枚が1回のすくい取りです。地形番号は材料と配置の組み合わせ、試行番号はその地形での実験を表します。カードを開くと、操作前のRGB・深度画像と、操作条件、力・トルク、すくい取った体積を確認できます。',
       get items(){return scoopItems ??= trials();}
     },
     ddbot:{
@@ -2786,7 +2835,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   // and gaps in episode numbers, so never reconstruct URLs from paper counts.
   async function load(signal,groupId='particle') {
     if (!groups.some(g=>g.id===groupId)) throw Error('対象の物理系を選択してください。');
-    const root = 'https://huggingface.co/api/datasets/t1an/ACWM-Phys/tree/main/'+groupId+'?';
+    const revision=groupId==='particle'?AcwmPose.revision:'main';
+    const root = 'https://huggingface.co/api/datasets/t1an/ACWM-Phys/tree/'+revision+'/'+groupId+'?';
     let url=root+'recursive=true&expand=false&limit=1000';
     const seen=new Set(), files=new Map();
     while (url) {
@@ -2811,7 +2861,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       const subset=splits[split]||split;
       return {
         title:[action,subset,episode].filter(Boolean).join(' · '),
-        url:acwm+'/resolve/main/'+parts.map(encodeURIComponent).join('/'),
+        url:acwm+'/resolve/'+revision+'/'+parts.map(encodeURIComponent).join('/'),
         kind:'mp4',size:files.get(path),credit,
         tags:[...material,action,subset].filter(Boolean),env:['シミュレーション'],material
       };
@@ -2844,7 +2894,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     acwm:{
       label:'ACWM-Phys',title:'物体操作のシミュレーション',provider:'Xue ほか',
       url:acwm,publicStatus:'公開',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
-      description:'砂・水・布・剛体などを操作したシミュレーション映像です。選択した物理系の動画一覧をHugging Faceから読み込みます。',
+      description:'砂・水・布・剛体などを操作したシミュレーション映像です。砂押しと注水では、動画に合わせて押し板やカップの相対的な操作指令を3Dで表示できます。',
       items:[],groups,load
     },
     gpwm:{
@@ -3140,6 +3190,864 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
 
 </script>
 <script>
+// DDBot. PLY and NPY files are LFS objects. Fetch only the selected views from
+// the public media endpoint. No point clouds or robot logs are embedded here.
+(() => {
+  'use strict';
+  const spec=LabSets.ddbot, repo='IanYangChina/DDBot-IEEE-TRO-2025';
+  const origin='Yang, Wei, Lai & Ji · DDBot';
+  const file=(path,size,ddKind)=>({
+    name:path.split('/').pop(), size, ddKind,
+    url:'https://media.githubusercontent.com/media/'+repo+'/main/'+path,
+    link:spec.url+'/blob/main/'+path
+  });
+  const terrain=[],tracks=[];
+  // LFS sizes for the aligned full clouds. Only requested via the explicit
+  // high-density button. Order is T0, T1, T2, MT0, identification 0 and 1.
+  const fullSizes={
+    sand:[11288453,11243165,11235413,10338125,11227277,11103413],
+    soil:[11026061,11135573,11156045,10259333,10130789,9960917]
+  };
+  for(const sys of [false,true]){
+    for(const [slug,material] of [['sand','砂'],['soil','土']]){
+      for(const id of (sys?['0','1']:['0','1','2','0_multi_skill'])){
+        const dir='data/'+(sys?'system-identification':'task')+'-targets/'+slug+'/';
+        const stem=dir+'pcd_'+id+'_cropped_norm_z_aligned';
+        const group=sys?'物性同定 '+id:id==='0_multi_skill'?'複合課題 MT0':'課題 '+id;
+        const files=[file(stem+'_res40.ply',38547,'terrain'),file(stem+'_height_map-res40.npy',6528,'height')];
+        const photoID=id==='0_multi_skill'?'MT0':'T'+id;
+        const photo=!sys&&spec.items.find(x=>x.kind==='image'&&x.title===material+' · 目標地形 '+photoID);
+        if(photo)files.push({...photo,name:photo.url.split('/').pop(),link:photo.url,ddKind:'photo'});
+        const fullIndex=sys?4+Number(id):id==='0_multi_skill'?3:Number(id);
+        files.push(file(stem+'.ply',fullSizes[slug][fullIndex],'dense'));
+        terrain.push({ddKind:'terrain',group,title:material+' · '+group+' · 目標地形',
+          files,env:['実機',material],tasks:[sys?'物性同定':'目標地形'],
+          subtitle:'3D点群 1,600点 · 高さ 40×40'+(photo?' · 写真':'')});
+      }
+    }
+  }
+  // generate_sim_tr.py, run_si.py and run_so_abs0.py use one six-axis
+  // displacement command per 0.01 s. The first three components are in metres.
+  // Only integrate these commanded translations. Actual tool motion is subject
+  // to rotation-dependent mesh constraints in simulator/.../rigid.py.
+  for(const [id,size] of [[0,15056],[1,21440]]){
+    const group='物性同定 '+id;
+    tracks.push({ddKind:'track',group,title:group+' · '+(id?'検証用':'同定用')+'の指令軌道',
+      files:[file('data/trajectories/sys_id_sim_'+id+'_pos-dt_0.01.npy',size,'track')],
+      env:['シミュレーション','土','砂'],tasks:['物性同定'],
+      subtitle:'並進指令 · '+(id?'4.44':'3.11')+' 秒 · 土と砂で共通'});
+  }
+  for(let task=0;task<3;task++)for(let seed=0;seed<5;seed++){
+    const path='results/trajectory-optimization/soil/d5e6-task-'+task+'-ls-demo-lr0.004/seed-'+seed+'/final_trajectory.npy';
+    const group='課題 '+task;
+    tracks.push({ddKind:'track',group,title:'土 · '+group+' · 初期値 '+seed,
+      files:[file(path,7328,'track')],env:['シミュレーション','土'],tasks:['軌道最適化'],
+      subtitle:'最適化後の並進指令 · 3.00 秒'});
+  }
+  Object.assign(spec,{
+    groups:[{id:'media',label:'映像・写真'},{id:'terrain',label:'3D点群・高さマップ'},{id:'tracks',label:'ロボットの指令軌道'}],
+    load:(_signal,id)=>id==='terrain'?terrain:id==='tracks'?tracks:spec.items,
+    description:'「3D点群・高さマップ」で土と砂の目標地形を、「ロボットの指令軌道」で物性同定や掘削の操作を確認できます。課題番号と材質で対応を確認してください。映像との時刻同期はありません。'
+  });
+  function record(x,idx){
+    const {files,ddKind}=x;
+    return {...x,key:'ddbot',idx,kind:ddKind==='track'?'cloud':'image',
+      size:files[0].size,origin,stamp:'',session:files[0].url,
+      search:[x.title,x.subtitle,...files.map(f=>f.name),spec.label].join(' ').toLowerCase()};
+  }
+
+  function check(ok){
+    if(!ok)throw Error('DDBot のファイル形式またはデータ数が想定と異なります。');
+  }
+  // Strictly accept only the known numeric C-order arrays and binary XYZ PLYs.
+  function parse(bytes,kind){
+    const head=new TextDecoder('ascii').decode(bytes.subarray(0,240));
+    const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let offset,width,n;
+    if(kind==='terrain'||kind==='dense'){
+      const marker='end_header\n';
+      offset=head.indexOf(marker)+marker.length;
+      const vertices=Number(head.match(/element vertex (\d+)\n/)?.[1]);
+      check(kind==='dense'?vertices>400000&&vertices<=500000:vertices===1600);
+      check(head.startsWith('ply\nformat binary_little_endian 1.0\n')&&
+        head.includes('property double x\nproperty double y\nproperty double z\n'+marker));
+      width=8;n=vertices*3;
+    }else{
+      check(bytes[0]===147&&head.slice(1,6)==='NUMPY'&&bytes[6]===1);
+      offset=10+data.getUint16(8,true);
+      const header=head.slice(10,offset),shape=header.match(/'shape':\s*\((\d+),\s*(\d+)\)/);
+      const dtype=header.match(/'descr':\s*'<f([48])'/);
+      check(shape&&dtype&&header.includes("'fortran_order': False"));
+      const rows=Number(shape[1]),cols=Number(shape[2]);
+      check(kind==='height'?rows===40&&cols===40:cols===6&&[300,311,444].includes(rows));
+      width=Number(dtype[1]);n=rows*cols;
+    }
+    check(bytes.length===offset+n*width);
+    const values=new Float64Array(n);
+    for(let i=0;i<n;i++){
+      const k=offset+i*width;
+      values[i]=(width===4?data.getFloat32(k,true):data.getFloat64(k,true))*1000;
+      check(Number.isFinite(values[i]));
+    }
+    if(kind!=='track')return values;
+    const xyz=new Float64Array((n/6+1)*3);
+    for(let i=0;i<n;i+=6)for(let j=0;j<3;j++){
+      const k=i/2+j;xyz[k+3]=xyz[k]+values[i+j];
+    }
+    return xyz;
+  }
+
+  const W=960,H=540;
+  const stops=[[61,63,154],[31,125,180],[31,183,170],[160,215,99],[255,218,69],[255,141,61]];
+  function color(t){
+    const v=Math.min(1,Math.max(0,t))*(stops.length-1),i=Math.min(stops.length-2,Math.floor(v));
+    return 'rgb('+stops[i].map((c,j)=>Math.round(c+(stops[i+1][j]-c)*(v-i))).join(',')+')';
+  }
+  function text(c,s,x,y,size=20,col='#d7e5ee',align='left'){
+    c.fillStyle=col;c.font='500 '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillText(s,x,y);
+  }
+  function line(c,a,b,col,width=1){
+    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=width;c.stroke();
+  }
+  function dot(c,p,r,col){
+    c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();
+  }
+  function legend(c,min,max){
+    const grad=c.createLinearGradient(0,399,0,119);
+    stops.forEach((_,i)=>grad.addColorStop(i/(stops.length-1),color(i/(stops.length-1))));
+    c.fillStyle=grad;c.fillRect(814,119,16,280);
+    text(c,'高さ (mm)',810,91);
+    for(let i=0;i<=4;i++)text(c,String(max-(max-min)*i/4),842,126+i*70);
+  }
+  function scene(kind,values){
+    const track=kind==='track',map=kind==='height',frames=track?values.length/3:1;
+    let yaw,pitch,common=false;
+    const reset=(angle='3D')=>{
+      yaw=angle==='3D'?-.57:0;
+      pitch=angle==='XY'?Math.PI/2:angle==='XZ'?0:track ? .36 : .61;
+    };
+    reset();
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    values.forEach((val,i)=>{
+      const a=map?2:i%3;if(map&&val===0)return;
+      lo[a]=Math.min(lo[a],val);hi[a]=Math.max(hi[a],val);
+    });
+    const center=lo.map((v,i)=>(v+hi[i])/2);
+    const autoMin=Math.floor(lo[2]/10)*10,autoMax=Math.max(autoMin+10,Math.ceil(hi[2]/10)*10);
+    const depth=kind==='dense'?new Float32Array(W*H):null;
+    const ramp=depth&&Array.from({length:256},(_,i)=>color(i/255).match(/\d+/g).map(Number));
+    function draw(canvas,frame=0,preview=false){
+      if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
+      const c=canvas.getContext('2d');c.fillStyle='#101b26';c.fillRect(0,0,W,H);
+      const min=common?20:autoMin,max=common?140:autoMax;
+      const tint=z=>color((z-min)/(max-min));
+      if(!track)legend(c,min,max);
+      if(map){
+        // NPY[x,y] holds cellwise maximum z. X increases rightwards and Y upwards.
+        for(let x=0;x<40;x++)for(let y=0;y<40;y++){
+          const h=values[40*x+y];c.fillStyle=h?tint(h):'#354450';
+          c.fillRect(210+x*12,26+(39-y)*12,12,12);
+        }
+        text(c,'+X →',642,531);text(c,'↑ +Y',143,46);
+        return;
+      }
+      const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+      const transform=(x,y,z)=>({x:cy*x-sy*y,y:-sp*(sy*x+cy*y)-cp*z,d:sp*z-cp*(sy*x+cy*y)});
+      const corners=Array.from({length:8},(_,i)=>transform(...lo.map((v,j)=>((i>>j)&1?hi[j]:v)-center[j])));
+      const scale=Math.min((track?396:309)/Math.max(1,...corners.map(p=>Math.abs(p.x))),
+        (track?188:218)/Math.max(1,...corners.map(p=>Math.abs(p.y))));
+      const project=(x,y,z)=>{
+        const p=transform(x-center[0],y-center[1],z-center[2]);
+        return {x:(track?480:427)+p.x*scale,y:263+p.y*scale,d:p.d};
+      };
+      const range=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]);
+      const spacing=range>500?100:range>200?50:20;
+      const floor=lo[2]-spacing*.15;
+      for(let i=-8;i<=8;i++){
+        const x=center[0]+i*spacing,y=center[1]+i*spacing;
+        const stroke='#678ca534';
+        line(c,project(x,center[1]-8*spacing,floor),project(x,center[1]+8*spacing,floor),stroke);
+        line(c,project(center[0]-8*spacing,y,floor),project(center[0]+8*spacing,y,floor),stroke);
+      }
+      const positions=[];
+      if(depth){
+        // A small z-buffer avoids sorting half a million JS objects per drag.
+        depth.fill(-Infinity);
+        const surface=c.getImageData(0,0,W,H),pixels=surface.data;
+        for(let i=0;i<values.length;i+=preview?30:3){
+          const p=project(values[i],values[i+1],values[i+2]);
+          const x=Math.floor(p.x),y=Math.floor(p.y);
+          if(x<0||x>=W-1||y<0||y>=H-1)continue;
+          const rgb=ramp[Math.max(0,Math.min(255,Math.round(255*(values[i+2]-min)/(max-min))))];
+          for(let j=0;j<4;j++){
+            const k=(y+(j>>1))*W+x+(j&1);
+            if(depth[k]>=p.d)continue;
+            depth[k]=p.d;pixels[k*4]=rgb[0];pixels[k*4+1]=rgb[1];pixels[k*4+2]=rgb[2];
+          }
+        }
+        c.putImageData(surface,0,0);
+      }else for(let i=0;i<values.length;i+=3){
+        const p=project(values[i],values[i+1],values[i+2]);p.z=values[i+2];positions.push(p);
+      }
+      if(track){
+        c.lineCap='round';c.lineJoin='round';
+        function path(last,col,width){
+          c.strokeStyle=col;c.beginPath();c.lineWidth=width;
+          for(let i=0;i<=last;i++)c.lineTo(positions[i].x,positions[i].y);
+          c.stroke();
+        }
+        path(frames-1,'#5a849e',6);path(frame,'#ffc248',7);
+        dot(c,positions[0],8,'#6bede5');dot(c,positions[frames-1],8,'#f2f6fa');
+        dot(c,positions[frame],14,'#101b26');dot(c,positions[frame],10,'#ffc248');
+        text(c,'始点',36,43,21,'#6bede5');text(c,'現在',104,43,21,'#ffc248');text(c,'終点',172,43,21,'#f2f6fa');
+        const i=frame*3;
+        text(c,'X '+values[i].toFixed(1)+'    Y '+values[i+1].toFixed(1)+'    Z '+values[i+2].toFixed(1)+'  mm',480,510,22,'#d7e5ee','center');
+      }else if(!depth){
+        const r=Math.min(9,Math.max(3,scale*3));
+        for(const p of positions.sort((a,b)=>a.d-b.d)){
+          dot(c,p,r,tint(p.z));dot(c,{x:p.x-r*.3,y:p.y-r*.3},r*.33,'#ffffff45');
+        }
+      }
+      const base={x:80,y:458};
+      for(const [name,col,dir] of [['X','#fd988b',[1,0,0]],['Y','#7bdda0',[0,1,0]],['Z','#83caff',[0,0,1]]]){
+        const p=transform(...dir);
+        if(Math.hypot(p.x,p.y)<.16)continue;
+        line(c,base,{x:base.x+48*p.x,y:base.y+48*p.y},col,3);
+        text(c,name,base.x+65*p.x,base.y+65*p.y+6,18,col,'center');
+      }
+    }
+    return {frames,draw,reset,rotate:(dx,dy)=>{
+      if(Number.isFinite(dx+dy)){yaw+=dx;pitch=Math.max(0,Math.min(Math.PI/2,pitch+dy))}
+    },setCommon:on=>{common=on}};
+  }
+
+  async function read(file,signal){
+    let bytes;
+    if(file.ddKind==='dense'){
+      const split=6*1024*1024;
+      bytes=new Uint8Array(file.size);
+      bytes.set(await readBytes(file.url,0,split,signal));
+      bytes.set(await readBytes(file.url,split,file.size,signal),split);
+    }else bytes=await readBytes(file.url,0,file.size,signal);
+    signal.throwIfAborted();
+    const values=parse(bytes,file.ddKind);
+    return {...scene(file.ddKind,values),values};
+  }
+  const index=(fraction,n)=>Math.min(n-1,Math.max(0,Math.round(fraction*(n-1))));
+  async function open(file){
+    const model=await read(file,file.signal);
+    return {duration:model.frames,draw(canvas,fraction){
+      const frame=index(fraction,model.frames);model.draw(canvas,frame);return frame;
+    },close(){}};
+  }
+
+  function show(row,initial,{problem}){
+    const get=s=>document.querySelector(s),root=get('#viewer'),views=get('#views');
+    const track=row.ddKind==='track';
+    root.innerHTML='<canvas hidden tabindex="0"></canvas><div class="transport" hidden><button class="play">▶ 再生</button><button class="nudge">−1</button><input type="range" aria-label="指令の時刻" min="0" step="1"><button class="nudge">+1</button><output></output></div><div class="timing"></div>';
+    const [canvas,transport,note]=root.children,[play,back,slider,next,clock]=transport.children;
+    const button=(label,fn)=>{
+      const b=document.createElement('button');b.textContent=label;b.onclick=fn;views.append(b);return b;
+    };
+    let model,ctrl,frame=0,animation,previewFrame,common=false,mode='';
+    views.replaceChildren();
+    const tabs=track?[]:row.files.map((f,i)=>button(
+      f.ddKind==='dense'?'高密度点群 '+(f.size/1e6).toFixed(1)+' MB':['3D点群','高さマップ','目標写真'][i],
+      ()=>select(i)));
+    const palette=track?null:button('共通の色範囲 20–140 mm',()=>{
+      common=!common;palette.setAttribute('aria-pressed',String(common));model?.setCommon(common);draw();
+    });
+    const reset=button('視点を戻す',()=>{model?.reset();draw()});
+    if(track)for(const [axis,label] of [['XY','真上から'],['XZ','横から']]){
+      button(label,()=>{model?.reset(axis);draw()});
+    }
+    function draw(preview=false){
+      if(!model)return;
+      model.draw(canvas,frame,preview);
+      if(track){
+        slider.value=frame;clock.textContent=(frame*.01).toFixed(2)+' / '+((model.frames-1)*.01).toFixed(2)+' 秒';
+      }
+    }
+    function pause(){cancelAnimationFrame(animation);animation=0;play.textContent='▶ 再生'}
+    function seek(i){pause();frame=Math.max(0,Math.min(model.frames-1,i));draw()}
+    play.onclick=()=>{
+      if(animation){pause();return}
+      if(frame>=model.frames-1)frame=0;
+      const start=performance.now()-frame*10;
+      play.textContent='Ⅱ 停止';
+      function tick(now){
+        frame=Math.min(model.frames-1,Math.max(0,Math.floor((now-start)/10)));draw();
+        if(frame===model.frames-1)pause();else animation=requestAnimationFrame(tick);
+      }
+      animation=requestAnimationFrame(tick);
+    };
+    back.onclick=()=>seek(frame-1);next.onclick=()=>seek(frame+1);slider.oninput=()=>seek(+slider.value);
+    const mapNote='40×40 セルの最大高さです。位置を選ぶと数値が表示されます。灰色は値が 0 のセルです。';
+    function inspect(e){
+      if(mode!=='height'||!model)return;
+      const b=canvas.getBoundingClientRect(),scale=Math.min(b.width/W,b.height/H);
+      const x=Math.floor(((e.clientX-b.left-b.width/2)/scale+W/2-210)/12);
+      const y=39-Math.floor(((e.clientY-b.top-b.height/2)/scale+H/2-26)/12);
+      if(x<0||x>=40||y<0||y>=40){note.textContent=mapNote;return}
+      note.textContent='セル ['+x+', '+y+']　高さ '+model.values[40*x+y].toFixed(2)+' mm　（X・Y の番号は 0 から 39）';
+    }
+    canvas.onpointerdown=e=>{
+      if(mode==='height')inspect(e);
+      else if(model&&e.isPrimary&&e.button===0)canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e=>{
+      if(mode==='height')inspect(e);
+      else if(model&&canvas.hasPointerCapture(e.pointerId)){
+        model.rotate(e.movementX*.009,e.movementY*.009);
+        if(!previewFrame)previewFrame=requestAnimationFrame(()=>{previewFrame=0;draw(true)});
+      }
+    };
+    canvas.onlostpointercapture=()=>{
+      cancelAnimationFrame(previewFrame);previewFrame=0;draw();
+    };
+    canvas.onkeydown=e=>{
+      if(!model||mode==='height')return;
+      const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]}[e.key];
+      if(d){e.preventDefault();model.rotate(...d);draw()}
+    };
+    async function select(i){
+      ctrl?.abort();ctrl=new AbortController();const {signal}=ctrl;
+      const file=row.files[i];mode=file.ddKind;model=null;
+      const photo=mode==='photo',map=mode==='height';
+      canvas.hidden=true;note.textContent='読み込み中…';
+      get('#filename').textContent=file.name;get('#fileLink').href=file.link;
+      get('#filesize').textContent=origin+' · '+(file.size>=1e6?(file.size/1e6).toFixed(1)+' MB':(file.size/1000).toFixed(1)+' kB');
+      tabs.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+      if(palette){palette.hidden=photo;palette.setAttribute('aria-pressed',String(common))}
+      reset.hidden=map||photo;
+      canvas.className=photo?'':map?'elevation':'pointcloud';
+      canvas.setAttribute('aria-label',row.title+'、'+(photo?'写真':map?'高さマップ':'ドラッグまたは矢印キーで回転'));
+      try{
+        if(photo){
+          const src=await Research.imageSource.open(file);
+          try{await src.draw(canvas,0,signal)}finally{src.close()}
+          signal.throwIfAborted();note.textContent='同じ課題・材質の目標地形を撮影した写真です。';
+        }else{
+          const data=await read(file,signal);signal.throwIfAborted();model=data;
+          frame=index(initial,model.frames);model.setCommon(common);
+          if(track){
+            slider.max=model.frames-1;transport.hidden=false;
+            document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
+            note.textContent='0.01秒ごとの並進指令を始点から積算しています。回転と作業範囲の制約を含めていないため、実際の到達位置とは異なる場合があります。ドラッグで回転できます。';
+          }else note.textContent=map?mapNote:'実測した目標地形 · '+(model.values.length/3).toLocaleString('ja-JP')+'点'+
+            (mode==='dense'?'（位置合わせ済み）':'（縮約版）')+'。色は高さを示します。ドラッグで回転できます。';
+          draw();
+        }
+        canvas.hidden=false;
+      }catch(e){if(!signal.aborted)note.textContent=problem(e)}
+    }
+    select(0);
+    return ()=>{pause();cancelAnimationFrame(previewFrame);ctrl?.abort();root.replaceChildren();views.replaceChildren()};
+  }
+  window.DDBotData={record,open,show};
+})();
+
+</script>
+<script>
+// ACWM-Phys · Xue et al. · CC BY 4.0. Read a single float32 tensor from the
+// authors' PyTorch ZIP using HTTP Range. Never unpickle the archive in the page.
+(() => {
+  'use strict';
+  const revision='4017e5f5900a7a8590d4e944b6a84f55df75a0c1';
+  const root='https://huggingface.co/datasets/t1an/ACWM-Phys/resolve/';
+  // Offsets of uncompressed metadata/data/<id> members in metadata.pt at
+  // this revision, matched by video_path -> actions storage. Sand training
+  // episodes have gaps and are stored out of order. The two test archives
+  // use lexicographic storage order, the OOD archive starts 64 bytes later.
+  const sandTrain=[
+    [0,198,607552],[200,590,2641216],[593,594,3441984],[597,793,3446080],
+    [796,798,3849536],[800,994,3855680],[997,999,4255040],[1000,1195,1015104],
+    [1198,1397,1416512],[1399,1599,1826112],[1800,1937,2237760],
+    [1940,1940,2520384],[1942,1999,2522432]
+  ];
+  const sandTest=[
+    33152,147840,170368,192896,215424,35200,57728,80256,102784,125312,
+    149760,151808,153856,155904,157952,160128,162176,164224,166272,168320,
+    172288,174336,176384,178432,180480,182656,184704,186752,188800,190848,
+    194816,196864,198912,200960,203008,205184,207232,209280,211328,213376,
+    217344,219392,221440,223488,225536,227712,229760,231808,233856,235904,
+    37120,39168,41216,43264,45312,47488,49536,51584,53632,55680,
+    59648,61696,63744,65792,67840,70016,72064,74112,76160,78208,
+    82176,84224,86272,88320,90368,92544,94592,96640,98688,100736,
+    104704,106752,108800,110848,112896,115072,117120,119168,121216,123264,
+    127232,129280,131328,133376,135424,137600,139648,141696,143744,145792
+  ];
+  function locate({url}){
+    if(!url?.startsWith(root))return;
+    const m=url.slice(root.length).match(/^(main|[a-f0-9]{40})\/particle\/(push_sand|pour_water)\/(ind_train|ind_test|ood_test)\/episode_(\d+)\.mp4$/);
+    if(!m||!(m[1]==='main'||m[1]===revision))return;
+    const [, ,task,split,id]=m, n=Number(id),sand=task==='push_sand',train=split==='ind_train';
+    let start;
+    if(!sand){
+      if(n>=(train?1000:50))return;
+      start=(train?124672:6080)+4928*n;
+    }else if(train){
+      const range=sandTrain.find(([lo,hi])=>n>=lo&&n<=hi);
+      if(!range)return;
+      start=range[2]+2048*(n-range[0]);
+    }else{
+      if(n>=sandTest.length)return;
+      start=sandTest[n]+(split==='ood_test'?64:0);
+    }
+    return {url:root+revision+'/particle/'+task+'/'+split+'/metadata.pt',sand,start,
+      end:start+(sand?1792:4800),count:sand?64:300};
+  }
+  const invalid=()=>{throw Error('操作指令と映像の対応を確認できません。')};
+  function decode(bytes,{sand,count}){
+    const stride=sand?7:4;
+    if(bytes.byteLength!==4*stride*count)invalid();
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const sums=[0,0,0,0];
+    return Array.from({length:count},(_,i)=>{
+      const a=Array.from({length:stride},(_,j)=>v.getFloat32((i*stride+j)*4,true));
+      if(!a.every(Number.isFinite))invalid();
+      // Pour Water stores controller increments. The fourth component is tilt
+      // in radians; the illustrated cup starts upright at the origin.
+      if(!sand)return a.map((value,j)=>sums[j]+=value);
+      // Push Sand records positions and unit quaternions, not 64 incremental
+      // translations. All 1,984 episodes rotate around Y. The rotated +Z
+      // agrees with the direction of movement (cosine > .999 on moving steps).
+      const [x,y,z,qx,qy,qz,qw]=a;
+      if(Math.abs(qx)+Math.abs(qz)>1e-5||Math.abs(Math.hypot(qy,qw)-1)>1e-5)invalid();
+      return [x,y,z,2*Math.atan2(qy,qw)];
+    });
+  }
+
+  const tau=2*Math.PI, {sin,cos}=Math;
+  function scene(canvas,poses,sand){
+    // Fixed scale per clip. Tool sizes are schematic; coordinates of the
+    // tool reference point are preserved, including the straight Y-only pour.
+    const c=canvas.getContext('2d'),center=[];
+    let span=sand?1:.26;
+    for(let j=0;j<3;j++){
+      const col=poses.map(p=>p[j]),lo=Math.min(...col),hi=Math.max(...col);
+      span=Math.max(span,hi-lo);center.push((hi+lo)/2);
+    }
+    const path=poses.map(p=>center.map((v,j)=>(p[j]-v)/span));
+    let frame=0,h,v;
+    function draw(){
+      c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,352,218);
+      const project=([x,y,z])=>{
+        const d=sin(h)*x+cos(h)*z;
+        return [cos(h)*x-sin(h)*z,sin(v)*d-cos(v)*y,cos(v)*d+sin(v)*y];
+      };
+      const scale=sand?123:112;
+      function screen(p){
+        const [x,y,d]=project(p);return [176+x*scale,(sand?103:107)+y*scale,d];
+      }
+      function stroke(points,color,width=1,fill){
+        c.beginPath();
+        points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+        if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+        c.strokeStyle=color;c.lineWidth=width;c.stroke();
+      }
+      const point=([x,y],r,color)=>{
+        c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill();
+      };
+      const floor=sand?-.14:-.75,r=sand?0.66:0.5;
+      for(let i=-3;i<=3;i++){
+        const x=i*r/3;
+        stroke([screen([-r,floor,x]),screen([r,floor,x])],'#293e50');
+        stroke([screen([x,floor,-r]),screen([x,floor,r])],'#293e50');
+      }
+      const trace=path.map(screen);
+      c.setLineDash([4,4]);stroke(trace,'#72889a',1.6);c.setLineDash([]);
+      stroke(trace.slice(0,frame+1),'#6ce0ef',2.5);
+      point(trace[0],3,'#c6f7fb');
+      const [x,y,z]=path[frame],a=poses[frame][3],ca=cos(a),sa=sin(a);
+      // Orthographic projection of a rotating box or open cylinder.
+      const transform=([u,b,w])=>screen(sand?
+        [x+u*ca+w*sa,y+b,z-u*sa+w*ca]:[x+u*ca-b*sa,y+u*sa+b*ca,z+w]);
+      const n=sand?4:24,half=sand?0.13:0.19;
+      const corners=[[-.215,-.032],[.215,-.032],[.215,.032],[-.215,.032]];
+      const ring=b=>Array.from({length:n},(_,i)=>{
+        const [u,w]=sand?corners[i]:[.145*cos(tau*i/n),.145*sin(tau*i/n)];
+        return transform([u,b,w]);
+      });
+      const bottom=ring(-half),top=ring(half),faces=[];
+      function face(points,color){
+        faces.push({points,color,depth:points.reduce((t,p)=>t+p[2],0)/points.length});
+      }
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        face([bottom[i],bottom[j],top[j],top[i]],sand?
+          ['#b47619','#ed9f25','#ffbd40','#d88c1e'][i]:
+          'rgba(74,185,230,'+(.33+.13*cos(tau*i/n))+')');
+      }
+      face(bottom,sand?'#976316':'#317caacc');
+      face(top,sand?'#ffe097':'#173649aa');
+      for(const f of faces.sort((a,b)=>a.depth-b.depth)){
+        stroke(f.points,sand?'#ffd87b':'#9fdbfa47',sand?1:.45,f.color);
+      }
+      stroke([...top,top[0]],sand?'#ffebaa':'#a6e4ff',1.6);
+      if(sand)stroke([transform([0,.13,0]),transform([0,.13,.22])],'#fff6cb',2.5);
+      else point(top[0],3,'#ffbe4c');
+      point(trace[frame],4.6,'#132130');point(trace[frame],3,'#73e7f9');
+      c.font='bold 11px sans-serif';c.textAlign='center';c.textBaseline='middle';
+      for(const [j,col] of ['#ff9883','#92d599','#96bcff'].entries()){
+        const [u,w]=project([0,1,2].map(i=>+(i===j)));
+        stroke([[38,176],[38+21*u,176+21*w]],col,1.6);
+        c.fillStyle=col;c.fillText('XYZ'[j],38+31*u,176+31*w);
+      }
+    }
+    const reset=()=>{h=sand?0.54:0.42;v=sand?0.77:0.34;draw()};
+    function rotate(dx,dy){
+      h+=dx;v=Math.min(1.48,Math.max(.08,v+dy));draw();
+    }
+    let pointer;
+    canvas.onpointerdown=e=>{
+      if(e.isPrimary){canvas.setPointerCapture(e.pointerId);pointer=e}
+    };
+    canvas.onpointermove=e=>{
+      if(pointer&&canvas.hasPointerCapture(e.pointerId)){
+        rotate((e.clientX-pointer.clientX)*.012,(e.clientY-pointer.clientY)*.012);pointer=e;
+      }
+    };
+    canvas.onlostpointercapture=()=>{pointer=null};
+    canvas.onkeydown=e=>{
+      const dir={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowDown:[0,.1],ArrowUp:[0,-.1]}[e.key];
+      if(dir){rotate(...dir);e.preventDefault()}
+    };
+    reset();
+    return {reset,show(i){frame=i;draw()}};
+  }
+  const signed=(n,places=3)=>(Math.abs(n)<.5*10**(-places)?'':n<0?'−':'+')+Math.abs(n).toFixed(places);
+  function mount(container,file){
+    const source=locate(file),{sand,start,end,count,url}=source;
+    const panel=document.createElement('div'), {signal}=file;
+    panel.style.cssText='max-width:450px;margin:auto;padding:4px 10px;color:#dce9f3;font-size:12px;line-height:1.6';
+    panel.innerHTML='<div style="display:flex;justify-content:space-between;gap:6px"><b></b><span></span></div>'+
+      '<canvas tabindex="0" width="704" height="436" style="background:#14212d;border-radius:7px;margin:6px auto;width:100%;height:auto;touch-action:none;cursor:grab" hidden></canvas>'+
+      '<div style="display:flex;justify-content:space-between;color:#afc3d1" hidden><span>ドラッグで回転</span><button type="button" style="color:#8dddea">視点を戻す</button></div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:1px 12px;color:#95ebf7;font-weight:600;margin:5px 0"></div>'+
+      '<div style="font-size:11px;color:#b6c7d5"></div>';
+    const [heading,canvas,tools,values,note]=panel.children;
+    const title=sand?'押し板':'カップ', status=heading.lastChild;
+    heading.firstChild.textContent=title+'の相対運動';
+    canvas.setAttribute('aria-label',title+'の3D操作指令。ドラッグまたは矢印キーで回転');
+    status.textContent='指令を読み込み中…';container.replaceChildren(panel);
+    let poses,view,index=-1,loading;
+    async function load(){
+      if(Math.abs(file.duration-count/10)>.04)invalid();
+      const bytes=await window.readBytes(url,start,end,signal);
+      signal.throwIfAborted();
+      poses=decode(bytes,source);
+      view=scene(canvas,poses,sand);tools.lastChild.onclick=view.reset;
+      tools.hidden=canvas.hidden=false;
+      note.textContent=sand?'先頭からの変位（シミュレータ単位）と向きの変化。水色は通過した経路、破線は残りの経路です。板の大きさは模式的です。':
+        '初期姿勢を直立と仮定し、上下移動（シミュレータ単位）と傾きの指令を積算。カップの大きさは模式的です。水の粒子は含みません。';
+    }
+    async function update(f,seek){
+      if(signal.aborted||seek?.aborted||!Number.isFinite(f))return;
+      if(!view){
+        loading??=load().catch(e=>{
+          if(signal.aborted)return;
+          status.textContent='指令を表示できません';
+          note.textContent=e.name==='TypeError'?'通信状態をご確認ください。':e.message;
+        });
+        await loading;
+      }
+      if(!view||signal.aborted||seek?.aborted)return;
+      const i=Math.max(0,Math.min(count-1,Math.round(f*count)));
+      if(i===index)return;
+      index=i;view.show(i);
+      status.textContent=(i+1)+' / '+count+' フレーム';
+      const [x,y,z,a]=poses[i].map((n,j)=>n-poses[0][j]);
+      const angle=Math.atan2(sin(a),cos(a))*180/Math.PI;
+      const fields=sand?['X '+signed(x),'Y '+signed(y),'Z '+signed(z),'旋回 '+signed(angle,1)+'°']:
+        ['Y '+signed(y),'傾き '+signed(angle,1)+'°'];
+      values.replaceChildren(...fields.map(value=>{const el=document.createElement('span');el.textContent=value;return el}));
+    }
+    return {update,close(){panel.remove()}};
+  }
+  window.AcwmPose={revision,supports:file=>!!locate(file),mount};
+})();
+
+</script>
+<script>
+// UIUC Scooping, Zhu, Thangeda, Ornik & Hauser, RSS 2023 (CC BY 4.0).
+// https://huggingface.co/datasets/pthangeda/scooping-dataset
+// https://creativecommons.org/licenses/by/4.0/
+// Extract the eight scalar columns from the publisher's Arrow IPC streams.
+// The layout and terrain/sample ordering below were checked against all 6,700
+// ft_csv_path entries at this immutable revision. No image blobs are fetched.
+(() => {
+  'use strict';
+  const root='https://huggingface.co/datasets/pthangeda/scooping-dataset/resolve/';
+  const rev='74f8f8ac59a78a3f3710885b56fdaf119e7605ce';
+  const sizes=[
+    487609488,499627192,514484256,479738872,461746024,459263528,
+    484117712,489037528,517055824,506108336,499363728,504736048,
+    501885608,519362344,519416352,496738400,513035912,498066568,
+    518227728,523351808,514466472,508778696,511376232,527982072,
+    506291088,521276376,483982064
+  ];
+  function identify(row){
+    const match=/^terrain_(\d+)_sample_(\d+)_rgb\.png$/.exec(row.files[0].name);
+    const terrain=Number(match?.[1]),trial=Number(match?.[2]);
+    const id='terrain_'+terrain+'_sample_'+trial;
+    if(!(terrain>=1&&terrain<=67&&trial>=1&&trial<=100)||
+       row.forceUrl!==root+rev+'/ft_data/'+id+'_ft.csv'||
+       row.files[1]?.name!==id+'_depth.png')throw Error('地形・試行の対応を確認できません。');
+    return {terrain,trial};
+  }
+  async function load(row,signal){
+    const {terrain,trial}=identify(row);
+    // Shards 0..3 contain 249 rows each, the remaining shards 248.
+    const ordinal=(terrain-1)*100+trial-1;
+    const shard=ordinal<996?Math.floor(ordinal/249):4+Math.floor((ordinal-996)/248);
+    const index=ordinal-(248*shard+Math.min(4,shard));
+    // Each float32 column is aligned to eight bytes. The stream ends in
+    // FF FF FF FF 00 00 00 00. One cached request per shard (at most 8,008 B).
+    const stride=shard<4?1000:992,end=sizes[shard];
+    const url=root+rev+'/scooping_dataset/data-'+String(shard).padStart(5,'0')+'-of-00027.arrow';
+    const bytes=await readBytes(url,end-8*stride-8,end,signal);
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const fields=Array.from({length:8},(_,i)=>v.getFloat32(i*stride+index*4,true));
+    const [depthMin,depthMax,x,y,yaw,depth,stiffness,volume]=fields;
+    if(v.getUint32(8*stride)!==0xffffffff||v.getUint32(8*stride+4)!==0||
+       !fields.every(Number.isFinite)||depthMin>=depthMax||x<0||x>=1280||y<0||y>=720||
+       Math.abs(yaw)>Math.PI+1e-5||depth<=0||depth>.1||![0,1].includes(stiffness)||volume<0)
+      throw Error('操作条件・採取量の形式を確認できません。');
+    return {terrain,trial,x,y,yaw,depth,stiffness,volume,depthMin,depthMax};
+  }
+  // Preserve the order of the six original CSV columns. The publisher does
+  // not document their axis convention, units or the sampling period.
+  async function force(row,signal){
+    identify(row);
+    const bytes=await Traffic.image(row.forceUrl,0,signal);
+    signal.throwIfAborted();
+    return new TextDecoder().decode(bytes).trim().split(/\r?\n/).map(line=>{
+      const values=line.split(',').map(s=>s.trim()?Number(s):NaN);
+      if(values.length!==6||!values.every(Number.isFinite))throw Error('力・トルクの記録形式を確認できません。');
+      return values;
+    });
+  }
+  window.ScoopData={load,force,revision:rev};
+})();
+
+</script>
+<script>
+// One UIUC record is an experiment, with two views of the same pre-scoop scene.
+(() => {
+  'use strict';
+  const el=(t,c='',text='')=>{const e=document.createElement(t);e.className=c;e.textContent=text;return e};
+  const get=s=>document.querySelector(s);
+  const link=(name,url)=>{
+    const a=el('a','',name+' ↗');a.href=url.replace('/resolve/','/blob/');
+    a.target='_blank';a.rel='noopener noreferrer';return a;
+  };
+  // The 16-bit differences in the tray can be lost in a browser's 8-bit canvas
+  // conversion. Unfilter only the published non-interlaced grayscale format.
+  async function pixels(bytes,signal){
+    const bad=()=>{throw Error('16ビット深度画像の形式を確認できません。')};
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const w=v.getUint32(16),h=v.getUint32(20),stride=w*2;
+    if(v.getUint32(0)!==0x89504e47||w!==1280||h!==720||bytes[24]!==16||bytes[25]||bytes[28])bad();
+    const data=[];
+    for(let pos=8;pos+12<=bytes.length;){
+      const len=v.getUint32(pos);
+      if(pos+12+len>bytes.length)bad();
+      if(v.getUint32(pos+4)===0x49444154)data.push(bytes.subarray(pos+8,pos+8+len));
+      pos+=len+12;
+    }
+    const stream=new Blob(data).stream().pipeThrough(new DecompressionStream('deflate'));
+    const raw=new Uint8Array((stride+1)*h);let offset=0;
+    const reader=stream.getReader();
+    try{
+      for(;;){
+        const {value,done}=await reader.read();if(done)break;
+        signal.throwIfAborted();
+        if(offset+value.length>raw.length)bad();
+        raw.set(value,offset);offset+=value.length;
+      }
+    }finally{await reader.cancel().catch(()=>{})}
+    if(offset!==raw.length)bad();
+    const out=new Uint16Array(w*h),hist=new Uint32Array(65536);
+    let n=0,p=0;
+    for(let y=0;y<h;y++){
+      const f=raw[p++];if(f>4)bad();
+      for(let x=0;x<stride;x++,p++){
+        const left=x>=2?raw[p-2]:0,above=y?raw[p-stride-1]:0,diag=x>=2&&y?raw[p-stride-3]:0;
+        if(f===1)raw[p]+=left;
+        if(f===2)raw[p]+=above;
+        if(f===3)raw[p]+=(left+above)>>1;
+        if(f===4){
+          const a=Math.abs(above-diag),b=Math.abs(left-diag),c=Math.abs(left+above-2*diag);
+          raw[p]+=a<=b&&a<=c?left:b<=c?above:diag;
+        }
+        if(x&1){
+          const col=x>>1,z=(raw[p-1]<<8)|raw[p];
+          out[y*w+col]=z;
+          if(z&&col>=w*.3&&col<w*.7&&y>=h*.25&&y<h*.75){hist[z]++;n++}
+        }
+      }
+    }
+    function quantile(q){
+      let sum=0;
+      for(let i=1;i<hist.length;i++)if((sum+=hist[i])>=q*n)return i;
+      return 65535;
+    }
+    const low=quantile(.02),high=quantile(.98);
+    return {w,h,out,low:low<high?low:0,high:low<high?high:65535};
+  }
+  const colors=['#303167','#3452a3','#188d9b','#78cd9b','#ffe26a'];
+  function colorize(canvas,depth,contrast){
+    const {w,h,out}=depth,lo=contrast?depth.low:0,hi=contrast?depth.high:65535;
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);
+    const rgb=colors.map(c=>c.match(/\w\w/g).map(x=>parseInt(x,16)));
+    const table=new Uint8ClampedArray(1024);
+    for(let j=0;j<=255;j++){
+      const t=j/255*(rgb.length-1),k=Math.min(rgb.length-2,Math.floor(t));
+      for(let u=0;u<3;u++)table[j*4+u]=rgb[k][u]+(rgb[k+1][u]-rgb[k][u])*(t-k);
+      table[j*4+3]=255;
+    }
+    const lut=new Uint32Array(table.buffer),buf=new Uint32Array(image.data.buffer);
+    for(let i=0;i<out.length;i++){
+      buf[i]=out[i]?lut[Math.max(0,Math.min(255,Math.round((out[i]-lo)*255/(hi-lo))))]:0xff161616;
+    }
+    ctx.putImageData(image,0,0);
+    return lo.toLocaleString('ja-JP')+' – '+hi.toLocaleString('ja-JP');
+  }
+  function forcePlots(to,values){
+    const lines=el('div','scoopLines'),bar=el('div','scoopCursor');
+    const input=el('input'),position=el('output');
+    input.type='range';input.min=1;input.max=values.length;input.value=1;
+    input.setAttribute('aria-label','力とトルクのCSV行番号');
+    bar.append(position,input);
+    const cells=[];
+    for(let col=0;col<6;col++){
+      const cell=el('div'),series=values.map(v=>v[col]),out=el('output');
+      const min=Math.min(...series),span=Math.max(...series)-min||1;
+      const canvas=el('canvas'),cursor=el('i'),box=el('div','scoopLine');
+      canvas.width=900;canvas.height=92;
+      const ctx=canvas.getContext('2d');
+      ctx.strokeStyle=['#64d4cf','#ffc169','#afaffc'][col%3];ctx.lineWidth=2.5;ctx.beginPath();
+      series.forEach((v,i)=>ctx.lineTo(i*899/Math.max(1,series.length-1),87-82*(v-min)/span));
+      ctx.stroke();box.append(canvas,cursor);
+      cell.append(el('span','','列 '+(col+1)),box,out);lines.append(cell);
+      cells.push({cursor,out});
+      box.onpointermove=box.onpointerdown=e=>{
+        const r=box.getBoundingClientRect();
+        input.value=1+Math.round((e.clientX-r.left)/r.width*(values.length-1));refresh();
+      };
+    }
+    function refresh(){
+      const i=Number(input.value)-1;position.textContent=(i+1)+' / '+values.length+' 行';
+      cells.forEach(({cursor,out},j)=>{
+        cursor.style.left=(i/Math.max(1,values.length-1)*100)+'%';
+        out.textContent=values[i][j].toFixed(3);
+      });
+    }
+    input.oninput=refresh;refresh();
+    to.replaceChildren(bar,lines,el('p','','横軸は記録順、縦軸は列ごとに調整しています。軸の対応・単位・収録周期を確認できないため、CSVの6列を生の値で表示しています。'));
+  }
+  function show(row,{image,problem}){
+    const life=new AbortController(),signal=life.signal;
+    const root=get('#viewer'),tabs=get('#views'),area=el('div','scoop');
+    const grid=el('div','scoopImages'),legend=el('div','scoopLegend'),facts=el('div','scoopFacts');
+    const chart=el('details','scoopChart'),sensor=el('div','scoopSensor');
+    const summary=el('summary','','操作中の力・トルクをグラフで見る');
+    chart.append(summary,sensor);
+    chart.ontoggle=async()=>{
+      if(!chart.open||sensor.children.length||signal.aborted)return;
+      sensor.replaceChildren(el('p','','記録を読み込み中…'));
+      try{
+        const values=await ScoopData.force(row,signal);
+        if(!signal.aborted)forcePlots(sensor,values);
+      }catch(err){
+        if(!signal.aborted)sensor.textContent=problem(err)+' 閉じて開くと再試行します。';
+      }
+    };
+    const conditions=el('p','scoopContext',row.env.filter(x=>!['実機','粒状物'].includes(x)).join(' ・ ')+'　／　操作前の画像と採取結果');
+    area.append(conditions,grid,legend,facts,chart);
+    root.replaceChildren(area);tabs.replaceChildren();
+    get('#filesize').textContent=row.origin;
+    const scale=el('i');scale.style.background='linear-gradient(90deg,'+colors.join(',')+')';
+    const range=el('span'),contrast=el('button','','地形を強調'),help=el('p');
+    const colorKey=el('div','depthKey');
+    colorKey.append('近い',scale,'遠い',range,contrast);
+    help.textContent='深度はカメラからの距離を画像ごとに正規化した値です。黒は値が0の画素です。';
+    legend.append(colorKey,help);
+    const panels=row.files.map((file,i)=>{
+      const panel=el('div','scoopPanel'),canvas=el('canvas'),wrap=el('div','scoopPicture');
+      const label=el('span','scoopLabel',i?'操作前の深度':'操作前のRGB');
+      const status=el('div','scoopState','読み込み中…'),marker=el('span','scoopMark');
+      marker.hidden=wrap.hidden=true;
+      wrap.append(canvas,marker);panel.append(wrap,label,status);grid.append(panel);
+      const magnify=()=>panel.classList.toggle('large');
+      canvas.tabIndex=0;canvas.setAttribute('role','button');canvas.setAttribute('aria-label',label.textContent+'を拡大・縮小');
+      canvas.onclick=magnify;
+      canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();magnify()}};
+      (async()=>{
+        if(!i)await image(file,canvas,signal);
+        else{
+          const bytes=await Traffic.image(file.url,file.size,signal);signal.throwIfAborted();
+          let depth;
+          try{depth=await pixels(bytes,signal)}
+          catch(err){
+            signal.throwIfAborted();
+            await image(file,canvas,signal);colorKey.hidden=true;
+            help.textContent='深度は画像内の相対値です。濃紺は小さい値、黄色は大きい値です。';return;
+          }
+          let strong=true;
+          function draw(){
+            range.textContent='画素値 '+colorize(canvas,depth,strong);
+            contrast.setAttribute('aria-pressed',String(strong));
+            help.textContent='深度は画像ごとに正規化したカメラからの距離です。黒は値が0の画素です。'+(strong?'中央部の2〜98パーセンタイルに色を割り当てています。':'');
+          }
+          contrast.onclick=()=>{strong=!strong;draw()};draw();
+        }
+      })().then(()=>{if(!signal.aborted){status.hidden=true;wrap.hidden=false}}).catch(e=>{
+        if(!signal.aborted){status.textContent=problem(e);if(i)legend.hidden=true}
+      });
+      return {panel,marker};
+    });
+    const buttons=['並べて表示','RGB','深度'].map((name,i)=>{
+      const b=el('button','',name);b.onclick=()=>select(i-1);tabs.append(b);return b;
+    });
+    tabs.append(link('力・トルク CSV',row.forceUrl));
+    function select(mode){
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i-1)));
+      panels.forEach(({panel},i)=>{panel.hidden=mode!==-1&&mode!==i;panel.classList.remove('large')});
+      grid.classList.toggle('pair',mode===-1);
+      legend.hidden=mode===0;
+      const file=row.files[Math.max(mode,0)];
+      get('#filename').textContent=file.name;get('#fileLink').href=file.link;
+    }
+    select(-1);
+    facts.textContent='操作条件と結果を読み込み中…';
+    ScoopData.load(row,signal).then(m=>{
+      if(signal.aborted)return;
+      for(const {marker} of panels){
+        marker.hidden=false;marker.style.left=m.x/1280*100+'%';marker.style.top=m.y/720*100+'%';
+      }
+      const entries=[
+        ['開始位置 (x, y)',m.x+', '+m.y+' px'],
+        ['ヨー角',(m.yaw*180/Math.PI).toFixed(1)+'°'],
+        ['すくい取り深さ',(m.depth*1000).toFixed(1)+' mm'],
+        ['剛性の設定値',String(m.stiffness)],
+        ['すくい取った体積',(m.volume*1e6).toLocaleString('ja-JP',{maximumFractionDigits:2})+' cm³']
+      ];
+      facts.replaceChildren(...entries.map(([key,value])=>{
+        const item=el('div');item.append(el('span','',key),el('strong','',value));return item;
+      }));
+      const note=el('p','scoopHint','丸印は左上を原点とした開始位置の目安です。剛性は配布元の符号（0 または 1）で表示しています。');
+      facts.after(note);
+    }).catch(e=>{if(!signal.aborted)facts.textContent='操作条件と結果　'+problem(e)});
+    return ()=>{life.abort();tabs.replaceChildren();root.replaceChildren()};
+  }
+  window.ScoopingView={show};
+})();
+
+</script>
+<script>
 // Normalize project-specific files alongside the four established sources.
 (() => {
   'use strict';
@@ -3148,9 +4056,10 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   const groups={adapti:'全方式',acwm:'全区分',uiuc:'全地形',ddbot:'全課題',gpwm:'全比較'};
   for(const [id,s] of Object.entries(specs)){s.research=true;s.group=groups[id]}
   function record(key,x,idx){
+    if(key==='ddbot'&&x.ddKind)return DDBotData.record(x,idx);
     const spec=specs[key], title=x.title, parts=title.split(' · '), obj=x.tags||[];
     const files=x.kind==='cloud'?[{...x,name:x.path,link:spec.datasetUrl}]:[x,...(x.views||[])].map(v=>({
-      name:decodeURIComponent(v.url.split('/').pop()),url:v.url,link:v.url.replace('/resolve/main/','/blob/main/'),
+      name:decodeURIComponent(v.url.split('/').pop()),url:v.url,link:v.url.replace(/\/resolve\/(main|[a-f0-9]{40})\//,'/blob/$1/'),
       size:v.size||0,view:v.view||'',kind:v.kind
     }));
     let tasks=[],env=[...x.env],group;
@@ -3173,6 +4082,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     const size=files.reduce((sum,v)=>sum+v.size,0),keyfile=files[0].name;
     const type=x.kind==='cloud'?'3D点群':x.kind==='image'?(files.length>1?'RGB・深度':'写真'):'動画';
     const summary=x.kind==='cloud'?[type,'HDF5',group]:[type,size?Catalog.sizeText(size):'',key==='adapti'||key==='gpwm'?'公式デモ':''].filter(Boolean);
+    if(key==='acwm'&&window.AcwmPose?.supports(files[0]))summary.push('3D 操作指令');
+    if(key==='uiuc')summary.push('操作条件・採取体積');
     return {key,title,group,session:x.url,stamp:'',idx,kind:x.kind,files,tasks,env,size,origin:x.credit,
       subtitle:summary.join(' · '),forceUrl:x.forceUrl,
       search:[title,group,type,keyfile,...obj,spec.label].join(' ').toLowerCase()};
@@ -3205,6 +4116,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   }
   const imageSource={async open(file){return {duration:0,async draw(canvas,f,signal){await image(file,canvas,signal);return 0},close(){}}}};
   function showPhoto(row,{problem}){
+    if(row.key==='uiuc')return ScoopingView.show(row,{problem,image});
     const get=s=>document.querySelector(s);
     const root=get('#viewer'),views=get('#views');
     const photos=document.createElement('div'),note=document.createElement('div');note.className='timing';
@@ -3331,7 +4243,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     if(!canvas.classList.contains('ready')){message.hidden=false;message.textContent='読み込み中';media.classList.add('busy')}
     try{
       if(!c.src){
-        const handler=row.kind==='cloud'?AdaptiData:row.kind==='image'?Research.imageSource:sourceOf(row.key);
+        const handler=row.ddKind?DDBotData:row.kind==='cloud'?AdaptiData:row.kind==='image'?Research.imageSource:sourceOf(row.key);
         const src=await handler.open({...row.files[0],signal});
         if(signal.aborted){src.close();return}
         c.src=src;
@@ -3363,10 +4275,22 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       if(!c.drag&&c.want==null)clock.textContent=(c.fraction?time(c.last)+' / ':'')+time(c.src.duration);
       if(row.kind==='cloud'){
         clock.textContent=(c.last+1)+' / '+c.src.duration+' F';
-        media.setAttribute('aria-label',row.title+'、3D点群。左右キーで移動、Enterで詳細');
+        media.setAttribute('aria-label',row.title+(row.ddKind?'、3D軌道':'、3D点群')+'。左右キーで移動、Enterで詳細');
       }else if(row.kind==='image'){
-        clock.textContent=row.files.length>1?'RGB-D':'写真';
+        clock.textContent=row.ddKind==='terrain'?'3D・高さ':row.files.length>1?'RGB-D':'写真';
         media.setAttribute('aria-label',row.title+'。画像を開く');
+        // Load scalar metadata only for a visible thumbnail. Each range covers
+        // 248 or 249 trials and is also reused by the detail view.
+        if(row.key==='uiuc'){
+          try{
+            const m=await ScoopData.load(row,signal);
+            if(!signal.aborted){
+              const summary='深さ '+(m.depth*1000).toFixed(1)+' mm　採取体積 '+(m.volume*1e6).toFixed(2)+' cm³';
+              c.node.querySelector('p').textContent=summary;
+              media.setAttribute('aria-label',row.title+'。'+summary+'。試行を開く');
+            }
+          }catch{/* The RGB preview stays usable if the metadata request fails. */}
+        }
       }else media.setAttribute('aria-label',row.title+'、'+time(c.last)+'。左右キーで移動、Enterで詳細');
       if(!c.drag&&c.want==null){scratch.width=0;c.scratch=null}
     }catch(err){
@@ -3535,13 +4459,13 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     extraLink(spec.datasetUrl,'配布データ');extraLink(spec.licenseUrl,'ライセンス');
     $('#title').textContent=spec.title;
     $('#count').textContent='';
-    $('.help').hidden=key==='uiuc';
+    $('.help').hidden=key==='uiuc'||(key==='ddbot'&&activeFamily==='terrain');
     query.value=state?.q||'';sort.value=state?.sort||'new';
     sort.options[0].textContent=spec.research?'標準順':'新しい順';
     sort.options[1].textContent=spec.research?'名前順':'古い順';
-    sort.options[2].disabled=key==='uiuc'||(key==='adapti'&&activeFamily!=='demo');
+    sort.options[2].disabled=key==='uiuc'||(key==='adapti'&&activeFamily!=='demo')||(key==='ddbot'&&activeFamily!=='media');
     family.hidden=!spec.groups;family.replaceChildren();
-    family.setAttribute('aria-label',key==='adapti'?'デモ・素材を選択':'物理系');
+    family.setAttribute('aria-label',key==='adapti'?'デモ・素材を選択':key==='ddbot'?'映像・地形・軌道を選択':'物理系');
     if(spec.groups){for(const g of spec.groups)family.add(new Option(g.label,g.id));family.value=activeFamily}
     options(work,'すべての作業',[]);options(env,'すべての環境',[]);options(group,spec.group,[]);
     group.hidden=false;basis.hidden=true;basis.replaceChildren();
@@ -3559,7 +4483,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
       if(ctrl.signal.aborted)return;
       rows=all;
       if(!all.length){status(spec.publicStatus||'表示できる資料がありません。');return}
-      options(group,all[0].kind==='cloud'?'全操作':spec.group,all.map(o=>o.group),state?.group);
+      options(group,all[0].kind==='cloud'&&!all[0].ddKind?'全操作':spec.group,all.map(o=>o.group),state?.group);
       evidenceOptions(state?.basis,state?.work);
       options(env,'すべての環境',all.flatMap(o=>o.env),state?.env);
       group.hidden=group.options.length<=2;
@@ -3575,7 +4499,8 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     $('#detailTitle').textContent=c.row.title;
     $('#detailMeta').textContent=sets[c.row.key].label+' · '+c.row.subtitle;
     try{
-      closeView=c.row.kind==='cloud'?AdaptiData.show(c.row,c.fraction,{problem}):
+      closeView=c.row.ddKind?DDBotData.show(c.row,c.fraction,{problem}):
+        c.row.kind==='cloud'?AdaptiData.show(c.row,c.fraction,{problem}):
         c.row.kind==='image'?Research.showPhoto(c.row,{problem}):
         window.Detail.open(c.row,c.fraction,{sourceOf,problem,time,jump:c.jump});
     }catch(err){$('#viewer').textContent=problem(err)}
@@ -3609,7 +4534,7 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
   sort.onchange=group.onchange=work.onchange=env.onchange=()=>filter();
   basis.onchange=()=>{taskOptions();filter()};
   $('#resetFilters').onclick=resetFilters;
-  family.onchange=()=>change(key,family.value);
+  family.onchange=()=>{location.hash=key+'/'+family.value};
   mobile.onchange=()=>{location.hash=mobile.value};
   for(const [id,d] of [['prevPage',-1],['nextPage',1]]){
     $('#'+id).onclick=()=>{page+=d;window.scrollTo(0,0);render()};
@@ -3620,8 +4545,9 @@ window.Intervals={"fly":{"20250828132109":[[0,2100,4]],"20250829112715":[[0,1290
     $('#tabs').append(btn);mobile.add(new Option(spec.label,id));
   }
   function navigate(){
-    const id=location.hash.slice(1);
-    change(Object.hasOwn(sets,id)?id:'video');
+    const [id,choice]=location.hash.slice(1).split('/');
+    if(!Object.hasOwn(sets,id))return change('video');
+    change(id,sets[id].groups?.find(g=>g.id===choice)?.id);
   }
   window.addEventListener('hashchange',navigate);
   navigate();
